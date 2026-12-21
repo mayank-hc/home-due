@@ -1,0 +1,101 @@
+.panel {
+  width: 100%;
+  max-width: 410px;
+  overflow-wrap: anywhere;
+}
+.progress {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 24px;
+}
+.progress i {
+  width: 34px;
+  height: 5px;
+  background: #d7dfd9;
+  border-radius: 5px;
+}
+.progress i:first-child,
+.progress i.active {
+  background: #c07221;
+}
+.panel h1 {
+  font:
+    normal clamp(32px, 3.2vw, 48px)/1.1 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+}
+.panel p {
+  margin-top: 14px;
+  color: #536762;
+}
+.panel form {
+  margin-top: 32px;
+}
+.panel label {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  margin: 20px 0 7px;
+}
+.panel input {
+  width: 100%;
+  height: 54px;
+  padding: 0 15px;
+  border: 1px solid #b7c5be;
+  background: white;
+  color: #163f39;
+  border-radius: 10px;
+}
+.panel small {
+  display: block;
+  color: #526963;
+  margin-top: 7px;
+}
+.panel button {
+  border: none;
+  font-weight: 600;
+  color: #195e54;
+  background: transparent;
+}
+.password {
+  position: relative;
+}
+.password input {
+  padding-right: 76px;
+}
+.password button {
+  position: absolute;
+  right: 4px;
+  height: 44px;
+  top: 5px;
+  font-size: 14px;
+  padding: 0 12px;
+}
+.panel .cta {
+  background: #15564d;
+  border-radius: 10px;
+  color: white;
+  margin-top: 28px;
+  padding: 15px 20px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cta:hover {
+  background: #113e39;
+}
+.cta span {
+  font: 24px/1 Arial;
+}
+.links {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+.links button {
+  padding: 10px 0;
+}
+.panel [role="alert"] {
+  color: #973d21;
+}
