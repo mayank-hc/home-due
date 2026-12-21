@@ -30,3 +30,13 @@ Append an entry each stage with the model and effort, rationale, work, checks, p
 **Work and verification.** Read Stage 1, reviewed provider documentation linked in [the plan](02-plan.md), defined the data model, permissions, risks, release sequence and milestone checks, and wrote [contributor rules](../AGENTS.md). Created [ten wave-1 issues](https://github.com/mayank-hc/home-due/issues?q=is%3Aissue%20label%3Awave-1) with gh. No app code, deployments, live mail, model calls for scanning or runtime tests.
 
 **Awaiting owner decisions.** Confirm sender domain availability, free local OCR versus a paid ceiling, whether dispatched failures count, Owner-only deletion, attachment and retention defaults, scheduled versus paid totals, reminder timing and recurrence defaults. Confirm household subscriptions as the Wave 2 meaning. No build approval yet.
+
+## Stage 2 · Decisions
+
+**Model and effort.** Codex based on GPT-6. Effort setting unavailable. Checked provider documentation because free-tier handling and email delivery affect privacy and cost.
+
+**Owner decisions.** Replace the previous AI provider with server-only Gemini Flash after local Tesseract fails to find an amount or due date. Interpret the old provider name in the counting rule as Gemini. Count each dispatch including failures, ten per user across homes per IST month. Use Resend custom SMTP on homedue.hostingcultures.com after DNS confirmation. Keep Vercel Hobby and daily database work for reminders.
+
+Confirmed Owner-only deletion, separate scheduled and paid amounts, 09:00 IST reminders at 7, 1 and 0 days plus 30 for insurance and documents, completion-based service intervals and anchored annual renewals. Only receipt and warranty photos may be stored. ID records contain number, expiry and note. Subscriptions mean household expenses.
+
+**Constraints and approval.** Updated the plan with free Gemini privacy restrictions and pause limitations. The owner authorised only the first build milestone, including signup previously listed separately in issue 2. Live mail awaits verified DNS.
