@@ -1,0 +1,70 @@
+.shell {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100svh;
+}
+.scene {
+  background: #113e39 url("/street.svg") no-repeat bottom center;
+  background-size: 100% auto;
+  color: #fffbef;
+  padding: clamp(32px, 5vw, 88px) 7vw max(32vw, 280px);
+  position: relative;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+.pitch {
+  margin-top: clamp(44px, 9vh, 110px);
+}
+.pitch h2 {
+  font:
+    normal clamp(46px, 4.9vw, 88px)/1.04 Georgia,
+    serif;
+  letter-spacing: -0.044em;
+}
+.pitch em {
+  color: #ffcb83;
+}
+.pitch p {
+  margin-top: 22px;
+  max-width: 370px;
+  font-size: 18px;
+  color: #d3e5dd;
+}
+.right {
+  display: grid;
+  place-items: center;
+  padding: 56px 8%;
+}
+@media (max-width: 780px) {
+  .shell {
+    display: block;
+  }
+  .scene {
+    padding: 24px;
+    background-size: 235px auto;
+    background-position: right bottom;
+    min-height: 115px;
+  }
+  .pitch {
+    display: none;
+  }
+  .right {
+    padding: 40px 24px;
+  }
+  .brand {
+    font-size: 23px;
+  }
+}
+@media (max-width: 430px) {
+  .scene {
+    background-size: 170px auto;
+    min-height: 98px;
+    padding: 20px;
+  }
+}

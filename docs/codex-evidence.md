@@ -40,3 +40,23 @@ Append an entry each stage with the model and effort, rationale, work, checks, p
 Confirmed Owner-only deletion, separate scheduled and paid amounts, 09:00 IST reminders at 7, 1 and 0 days plus 30 for insurance and documents, completion-based service intervals and anchored annual renewals. Only receipt and warranty photos may be stored. ID records contain number, expiry and note. Subscriptions mean household expenses.
 
 **Constraints and approval.** Updated the plan with free Gemini privacy restrictions and pause limitations. The owner authorised only the first build milestone, including signup previously listed separately in issue 2. Live mail awaits verified DNS.
+
+## Stage 3 · Milestone 1 · Setup and verified signup
+
+**Model and effort.** Codex based on GPT-6. Configured effort unavailable. Tested the database boundary separately from the UI to avoid relying on client validation.
+
+**Owner decisions and setup.** Owner confirmed DNS verification and authorised the signed-in Home Due project. Verified the three Resend records, applied the SQL migration, enabled the Before User Created hook and checked Confirm email. Kept eight-digit OTPs, set a 15-minute expiry and a ten-character password minimum. Used only the project URL and publishable key in ignored .env.local.
+
+**Work and checks.** Built the installable signup shell, confirmation and resend screens, local Supabase configuration, generated list of 121,569 domains and CI checks. Production build, type checking, lint, embedded PostgreSQL tests and mocked mobile Chromium signup passed. Checked the production offline fallback. The initial database fixture was itself disposable and the initial browser alert locator matched Next.js too. Corrected both tests before rerunning.
+
+**Initial setup.** Chrome blocked the first CSV upload. The owner handled the import and entered the SMTP password directly in Supabase. See [the test guide](03-signup.md).
+
+### W1.1 · Hosted verification
+
+The owner completed SMTP setup and CSV import and authorised one test inbox. Confirmed the exact hosted count of 121,569 records and enabled Resend SMTP settings. Saved the HomeDue confirmation subject and numeric code template. A read-only call to the deployed function returned 403 for a mixed-case disposable subdomain and accepted an ordinary domain. No message was sent to the disposable address.
+
+The production preview submitted a real signup with a generated password. Supabase created an unconfirmed user and Resend marked the verification message delivered. Updated the self-test instructions for fresh inbox aliases. The test address, password and code are excluded from this log.
+
+**Result on 21 December 2026.** The owner entered the code. HomeDue displayed “Email verified”. Supabase Auth showed confirmation sent at 22:50 and both Confirmed and Last signed in at 22:56, as displayed in the dashboard. This completed the live signup test. The app signs out after verification.
+
+**Scope and limits.** The owner authorised closing [milestone 1](https://github.com/mayank-hc/home-due/issues/1) after verified signup. Local Docker was unavailable for pgTAP. No physical iPhone or Android installation was tested. Persistent sign-in and recovery remain under [issue 2](https://github.com/mayank-hc/home-due/issues/2). Work stops here.
