@@ -60,3 +60,5 @@ The production preview submitted a real signup with a generated password. Supaba
 **Result on 21 December 2026.** The owner entered the code. HomeDue displayed “Email verified”. Supabase Auth showed confirmation sent at 22:50 and both Confirmed and Last signed in at 22:56, as displayed in the dashboard. This completed the live signup test. The app signs out after verification.
 
 **Scope and limits.** The owner authorised closing [milestone 1](https://github.com/mayank-hc/home-due/issues/1) after verified signup. Local Docker was unavailable for pgTAP. No physical iPhone or Android installation was tested. Persistent sign-in and recovery remain under [issue 2](https://github.com/mayank-hc/home-due/issues/2). Work stops here.
+
+**CI follow-up.** The first Actions run passed lint, types, build, embedded PostgreSQL and browser checks. The local Supabase runner could not assume the managed Auth role. Changed the pgTAP test to inspect Auth grants and its read policy directly, retaining the domain and anonymous-access assertions. No production grants changed.
