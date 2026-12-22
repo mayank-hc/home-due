@@ -112,3 +112,13 @@ The production preview submitted a real signup with a generated password. Supaba
 **Checks.** Local lint, type checking, build, eight Vitest tests and six Playwright tests passed using synthetic users, embedded Postgres and temporary encryption keys. Covered two members, removed access, duplicate creates, ₹5 lakh cover versus ₹71,000 premium, missing amounts, IST month changes, field binding and Viewer reveal. Docker was unavailable locally, so the full Supabase pgTAP run is in CI. See [browser test instructions](03-insurance-dashboard.md).
 
 **Pending.** Asked the owner about applying the migration to the existing project and configuring a server-only preview key. Keep preview and production keys separate and remove fictional preview records before release. Do not merge without confirmation.
+
+## Stage 3 · W1.6 · Rollover and personal reminders
+
+**Model and effort.** Codex based on GPT-6. The exact effort setting was unavailable. I focused on calendar boundaries, concurrent jobs, personal read state and compatibility with the shared database.
+
+**Release.** The owner confirmed W1.5 preview cover, totals, reveal and hide, overdue and upcoming groups and Viewer access. Replaced the Production-only Vercel key and verified a Windows user-protected backup outside Git. Repeated counts on the linked Supabase project found zero insurance records and zero items, so zero records were deleted. With CI green, marked [PR #15](https://github.com/mayank-hc/home-due/pull/15) ready, merged it and updated main to 8161141. Vercel reported success and the production domain served the insurance controls over HTTPS. The owner deferred the signed-in production save and reveal check.
+
+**Scope.** [Issue #6](https://github.com/mayank-hc/home-due/issues/6) only. The owner approved the tested migration and daily cron. Owner opt-in isolates preview homes. Added fixed-date rollover, completion-based service dates, estimates, earlier overdue dates, latest schedule edits, personal reminders, catch-up and read status. [Browser checks and operating notes](03-rollover.md) cover the preview. Decide how to enable existing homes before release. Wait for approval to merge.
+
+**Checks.** Local lint, type checking, production build, nine Vitest tests and six Playwright tests passed. Embedded Postgres covered IST boundaries, leap dates, short months, missed runs, duplicate completion, service dates, permissions and rescheduling. Corrected a test that expected an expired 30-day reminder to remain. Docker was unavailable locally. Supabase pgTAP, cron registration and overlapping worker sessions run in CI.
