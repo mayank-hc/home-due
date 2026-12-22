@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
+import { disconnectDevice } from "../homes/DeviceAlerts";
 import { Homes } from "../homes/Homes";
 import frame from "../../app/page.module.css";
 import Signup from "./Signup";
@@ -95,6 +96,10 @@ export function Account({ children }: { children: React.ReactNode }) {
         setError("The passwords don’t match.");
         return;
       }
+      if (action === "logout")
+        await disconnectDevice().catch(() => {
+          /* Never block sign-out on a push provider. */
+        });
       const result = await call(
         action,
         action === "logout"

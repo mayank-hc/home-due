@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Item } from "../../lib/items";
 import { message, request } from "./request";
+import { DeviceAlerts } from "./DeviceAlerts";
 import styles from "./Homes.module.css";
 
 export type DueDashboard = {
@@ -48,6 +49,7 @@ export function Inbox({
           <h2>
             My reminders · {data.reminders.filter((r) => !r.read).length} unread
           </h2>
+          <DeviceAlerts />
           {data.reminders.length === 0 && (
             <p>No reminders yet. Alerts start at 9 am IST.</p>
           )}
@@ -81,7 +83,8 @@ export function Inbox({
           <h2>Rollover and reminders</h2>
           <p>
             Enabling this for the whole home adds repeating dates, including
-            missed ones, and personal reminders. Use a test home during preview.
+            missed ones, and personal reminders. Missed dates stay open until
+            marked done.
           </p>
           {home.role === "Owner" ? (
             <button disabled={busy} onClick={() => change()}>

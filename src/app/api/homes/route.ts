@@ -1,4 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server";
+import {
+  deviceParams,
+  dispatch,
+  pushEnvironment,
+  pushPublicKey,
+} from "../../../server/push";
 import { sessionClient } from "../../../server/session";
 import { invite } from "../../../server/invite";
 import { itemValues } from "../../../lib/items";
@@ -75,6 +81,26 @@ export async function POST(request: NextRequest) {
     const invalid = () => reply(400, "Check your details and try again.");
     let result;
     switch (action) {
+      case "pushKey":
+        return reply(200, "", pushPublicKey());
+      case "pushFlush":
+        if (pushEnvironment() !== "preview") return invalid();
+        return reply(200, "", await dispatch(db, null));
+      case "pushOn":
+      case "pushOff":
+      case "pushStatus": {
+        try {
+          const params = deviceParams(action, user.id, fields);
+          const { data, error } = await db.rpc("push_device", params);
+          if (error) return reply(400, "Couldn’t update this device.");
+          return reply(200, "", {
+            active: data,
+            preview: pushEnvironment() === "preview",
+          });
+        } catch {
+          return invalid();
+        }
+      }
       case "policy": {
         if (!uuid(home) || !uuid(target) || !Number.isInteger(version))
           return invalid();
