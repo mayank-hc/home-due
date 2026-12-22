@@ -39,6 +39,7 @@ test("two sessions see shared home and refresh after role change and removal", a
         email,
         token: link,
       } = r.request().postDataJSON();
+      if (action === "items") return r.fulfill({ json: { data: [] } });
       if (action === "create") created = name === "Pune";
       if (action === "invite") pending = email === "guest@example.com";
       if (action === "accept") {

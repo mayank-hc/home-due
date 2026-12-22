@@ -7,6 +7,8 @@ import {
   type ReactNode,
 } from "react";
 import styles from "./Homes.module.css";
+import { request, message } from "./request";
+import { Items } from "./Items";
 
 type Role = "Owner" | "Editor" | "Viewer";
 type Home = {
@@ -17,23 +19,6 @@ type Home = {
   pending: { id: string; hint: string; role: Role; expires: string }[];
 };
 type RequestData = Record<string, string>;
-class HomeError extends Error {}
-async function request(body: RequestData) {
-  const response = await fetch("/api/homes", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-    cache: "no-store",
-  });
-  const result = await response.json();
-  if (!response.ok) throw new HomeError(result.message);
-  return result.data;
-}
-function message(error: unknown) {
-  return error instanceof HomeError
-    ? error.message
-    : "Check your connection and refresh.";
-}
 export function Homes({
   email,
   signOut,
@@ -235,12 +220,13 @@ export function Homes({
         ) : (
           home && (
             <div key={home.id} className={styles.grid}>
-              <section className={styles.hero}>
-                <small>{home.role}</small>
-                <h1>{home.name}</h1>
-                <h2>Upcoming due dates</h2>
-                <p>No due dates yet.</p>
-              </section>
+              <div className={styles.left}>
+                <section className={styles.hero}>
+                  <small>{home.role}</small>
+                  <h1>{home.name}</h1>
+                </section>
+                <Items home={home} />
+              </div>
               <section>
                 <h2>Family · {home.members.length}</h2>
                 {home.members.map((member) => (

@@ -18,6 +18,72 @@
   font-size: 25px;
   letter-spacing: -1px;
 }
+.items h2,
+.items article small {
+  margin-right: auto;
+}
+.items article {
+  border-top: 1px solid #dce5dd;
+  margin-top: 20px;
+  padding-top: 10px;
+}
+.items article small {
+  background: #e8f2ec;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.items article time {
+  font-weight: 600;
+}
+.items article h3 {
+  margin: 8px 0 3px;
+  font-size: 21px;
+}
+.items article .row,
+.dialog .row {
+  margin-top: 12px;
+  gap: 8px;
+}
+.items .danger {
+  color: #a12616;
+}
+.dialog {
+  width: min(94%, 480px);
+  padding: 24px;
+  color: inherit;
+  border: 0;
+  border-radius: 20px;
+  max-height: 90dvh;
+}
+.dialog::backdrop {
+  background: #0b332ec2;
+}
+.dialog select {
+  display: block;
+  width: 100%;
+  margin: 6px 0 16px;
+}
+.dialog h2 {
+  margin-bottom: 16px;
+}
+.dialog small {
+  display: block;
+  margin-bottom: 16px;
+  color: #43615b;
+}
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+}
+.pair label {
+  min-width: 0;
+  flex: 1 1 165px;
+}
+.dialog input[type="date"] {
+  min-width: 0;
+}
 .content,
 .dashboard header .row {
   max-width: 1080px;
@@ -128,7 +194,7 @@
 @media (min-width: 850px) {
   .grid {
     display: grid;
-    grid-template-columns: 1fr 1.2fr;
+    grid-template-columns: minmax(0, 1.5fr) minmax(340px, 1fr);
     gap: 24px;
     align-items: start;
   }
@@ -137,13 +203,32 @@
     background-size: 42% auto;
   }
 }
+.left {
+  min-width: 0;
+}
+.left .hero {
+  background-size: 180px auto;
+  padding: 26px 26px 36px;
+  padding-right: min(40%, 190px);
+}
+.left .hero h1 {
+  font-size: clamp(28px, 4vw, 44px);
+}
+.left section {
+  padding: clamp(16px, 3vw, 30px);
+}
+@media (max-width: 480px) {
+  .left .hero {
+    background-size: 120px auto;
+  }
+}
 @media (max-width: 600px) {
   .dashboard header span {
     order: 3;
     width: 100%;
     font-size: 14px;
   }
-  .dashboard .hero {
+  .content > .hero {
     padding-bottom: 52vw;
   }
   .member strong {

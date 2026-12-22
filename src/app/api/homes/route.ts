@@ -1,9 +1,14 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { sessionClient } from "../../../server/session";
 import { invite } from "../../../server/invite";
+import { itemValues } from "../../../lib/items";
 
 const messages = new Map(
   Object.entries({
+    item_changed:
+      "Someone changed or deleted this item. Check the refreshed list and try again.",
+    access_denied: "Your role doesn’t allow this action. Refresh your home.",
+    invalid_item: "Check the dates, amount and schedule.",
     owner_required: "Only the Owner can manage this home.",
     invalid_invitation:
       "Choose Viewer or Editor and enter someone else’s permanent email address.",
@@ -52,11 +57,47 @@ export async function POST(request: NextRequest) {
     } = await db.auth.getUser();
     if (!user?.email_confirmed_at)
       return reply(401, "Sign in again to continue.");
-    const { action, name, home, email, role, token, target, change } =
-      (await request.json().catch(() => null)) ?? {};
+    const {
+      action,
+      name,
+      home,
+      email,
+      role,
+      token,
+      target,
+      change,
+      version,
+      fields,
+    } = (await request.json().catch(() => null)) ?? {};
     const invalid = () => reply(400, "Check your details and try again.");
     let result;
     switch (action) {
+      case "items":
+        if (!uuid(home)) return invalid();
+        result = await db.rpc("list_items", { p_home: home });
+        break;
+      case "item": {
+        const values = itemValues(change, fields);
+        if (
+          !uuid(home) ||
+          !uuid(target) ||
+          !values ||
+          !Number.isInteger(version) ||
+          version < 0
+        )
+          return reply(
+            400,
+            "Check the title, dates and schedule. Use positive amounts or zero with up to two decimal places.",
+          );
+        result = await db.rpc("change_item", {
+          p_home: home,
+          p_action: change,
+          p_item: target,
+          p_version: version,
+          p_values: values,
+        });
+        break;
+      }
       case "list":
         result = await db.rpc("home_list");
         break;
@@ -100,7 +141,13 @@ export async function POST(request: NextRequest) {
     if (result.error) {
       const code = result.error.message;
       return reply(
-        code === "invite_limit" ? 429 : code === "owner_required" ? 403 : 400,
+        code === "item_changed"
+          ? 409
+          : code === "invite_limit"
+            ? 429
+            : code === "owner_required" || code === "access_denied"
+              ? 403
+              : 400,
         messages.get(code) ??
           "Couldn’t complete that request. Refresh and try again.",
       );
