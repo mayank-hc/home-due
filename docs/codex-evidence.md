@@ -133,4 +133,6 @@ The production preview submitted a real signup with a generated password. Supaba
 
 **Checks.** Lint, type checking, production build, twelve Vitest tests across two runs and six Playwright tests passed. Tests covered denied permission, calendar file parsing and download, generic notification text, expiry, retries, stale leases and removal during dispatch. Local Docker was unavailable, so CI runs the Supabase tests. No real push provider was used in tests.
 
-**Pending.** Requested approval for hosted setup. Physical iOS and Android delivery and importing into two calendar apps remain unverified. Wait for the owner before merging.
+**Hosted setup.** Both GitHub CI runs, including Supabase pgTAP, passed on the feature commit. The owner approved separate Web Push credentials and the hosted migrations. Applied both SQL files in one transaction. A rollback-only dispatch check confirmed the active every-minute cron, the worker function, zero devices and zero tickets. No notification was sent. Vercel confirmed two write-only PUSH_CONFIG entries, one for Production and one restricted to the milestone preview branch. Backups are encrypted for the current Windows account outside the repository. The production worker route will ship only after merge.
+
+**Pending.** Physical iOS and Android delivery and importing into two calendar apps remain unverified. Wait for the owner before merging [PR #17](https://github.com/mayank-hc/home-due/pull/17).
