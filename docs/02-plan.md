@@ -141,6 +141,8 @@ Work in order. A milestone closes only when its working result and checks are re
 
 ## Release boundary
 
-[W1.5](03-insurance-dashboard.md) is live. Approval extends through [W1.6](03-rollover.md) with Owner opt-in during preview on a separate branch. Wait for explicit confirmation before merging it or starting later milestones. Owner-only deletion, separate scheduled and paid totals, reminder timings, renewal anchors and photo restrictions above are confirmed.
+[W1.6](03-rollover.md) is live with Owner opt-in. Approval extends through [W1.7](03-push-calendar.md) on a separate branch. Wait for explicit confirmation before merging it or starting later milestones. Owner-only deletion, separate scheduled and paid totals, reminder timings, renewal anchors and photo restrictions above are confirmed.
+
+The W1.7 production worker uses short-lived database tickets and a fixed HTTPS URL. Preview users can manually dispatch their own pending preview alerts. Device records are deleted on revocation, with pending deliveries removed by cascade. Keep setup and keys separate across environments.
 
 W1.3 uses a private database key for invitation email digests and stores a masked hint (first character and domain) for pending invitations. Direct table access is denied. Scoped database functions check the verified account and current membership on each request. The initial sending limit is ten invitations per Owner per rolling hour across homes, including revoked invitations. This is separate from scanning limits.

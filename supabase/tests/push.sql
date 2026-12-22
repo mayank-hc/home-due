@@ -1,0 +1,11 @@
+begin;
+select plan(6);
+select ok(not has_table_privilege('authenticated','homedue_private.push_subscriptions','select'),'No direct device reads');
+select ok(not has_function_privilege('anon','public.push_device(text,text,text,text)','execute'),'No anonymous registration');
+select throws_ok($$select public.process_push('claim','wrong',null,null,null)$$,'P0001','access_denied','Invalid ticket');
+select is((select count(*)::int from cron.job where jobname='homedue-push' and active),1,'One dispatcher');
+select lives_ok('select homedue_private.wake_push()','Quiet queue');
+insert into homedue_private.push_tickets values(encode(extensions.digest('test','sha256'),'hex'),now()+interval '1 minute');
+select is(public.process_push('claim','test',null,null,null),'[]'::jsonb,'Valid ticket can check empty queue');
+select * from finish();
+rollback;

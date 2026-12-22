@@ -198,6 +198,25 @@ test("manual household dates across roles with real routes and embedded Postgres
     await button("Sign out").click();
     await login(3);
     await expect(button("Mark read")).toBeVisible();
+    const download = page.waitForEvent("download");
+    await policy.getByText("Add to calendar").click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe("homedue-" + todayIST() + ".ics");
+    const stream = await file.createReadStream();
+    let contents = "";
+    for await (const chunk of stream) contents += chunk;
+    expect(contents).toContain(
+      "DTSTART;VALUE=DATE:" + todayIST().replaceAll("-", ""),
+    );
+    expect(contents).not.toMatch(/Entry|DEMO|Insurance|71000/);
+    await page.evaluate(() => {
+      Object.defineProperty(Notification, "requestPermission", {
+        value: async () => "denied",
+      });
+    });
+    await button("Enable device alerts").click();
+    await expect(page.getByText(/Notifications are off/)).toBeVisible();
+    await expect(button("Mark read")).toBeVisible();
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

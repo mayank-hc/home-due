@@ -122,3 +122,17 @@ The production preview submitted a real signup with a generated password. Supaba
 **Scope.** [Issue #6](https://github.com/mayank-hc/home-due/issues/6) only. The owner approved the tested migration and daily cron. Owner opt-in isolates preview homes. Added fixed-date rollover, completion-based service dates, estimates, earlier overdue dates, latest schedule edits, personal reminders, catch-up and read status. [Browser checks and operating notes](03-rollover.md) cover the preview. Decide how to enable existing homes before release. Wait for approval to merge.
 
 **Checks.** Local lint, type checking, production build, nine Vitest tests and six Playwright tests passed. Embedded Postgres covered IST boundaries, leap dates, short months, missed runs, duplicate completion, service dates, permissions and rescheduling. Corrected a test that expected an expired 30-day reminder to remain. Docker was unavailable locally. Supabase pgTAP, cron registration and overlapping worker sessions run in CI.
+
+## Stage 3 · W1.7 · Browser notifications and calendar exports
+
+**Model and effort.** Codex based on GPT-6. I couldn’t see the exact reasoning setting. I focused on private lock-screen content, stale delivery attempts, membership changes and all-day dates across calendar clients.
+
+**Release.** The owner confirmed W1.6 on preview. Both CI runs and Vercel passed before I marked [PR #16](https://github.com/mayank-hc/home-due/pull/16) ready and merged it. Main fast-forwarded to f32a941. Vercel reported success and the production domain returned HTTP 200 with the rollover and inbox controls in its bundle. Owner opt-in remains in place. The W1.6 hosted daily job was registered at 09:00 IST and passed a rollback-only check.
+
+**Scope.** [Issue #7](https://github.com/mayank-hc/home-due/issues/7) only. Added device opt-in and removal, encrypted registrations, short-lived worker tickets, leases and bounded retries, generic service worker alerts and per-occurrence calendar downloads. Preview dispatch is manual and scoped to the signed-in member. Production uses a cron check for pending deliveries. See [browser steps](03-push-calendar.md).
+
+**Checks.** Lint, type checking, production build, twelve Vitest tests across two runs and six Playwright tests passed. Tests covered denied permission, calendar file parsing and download, generic notification text, expiry, retries, stale leases and removal during dispatch. Local Docker was unavailable, so CI runs the Supabase tests. No real push provider was used in tests.
+
+**Hosted setup.** Both GitHub CI runs, including Supabase pgTAP, passed on the feature commit. The owner approved separate Web Push credentials and the hosted migrations. Applied both SQL files in one transaction. A rollback-only dispatch check confirmed the active every-minute cron, the worker function, zero devices and zero tickets. No notification was sent. Vercel confirmed two write-only PUSH_CONFIG entries, one for Production and one restricted to the milestone preview branch. Backups are encrypted for the current Windows account outside the repository. The production worker route will ship only after merge.
+
+**Pending.** Physical iOS and Android delivery and importing into two calendar apps remain unverified. Wait for the owner before merging [PR #17](https://github.com/mayank-hc/home-due/pull/17).

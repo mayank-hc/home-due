@@ -3,6 +3,7 @@ import { type Item, kinds, todayIST, units } from "../../lib/items";
 import { message, request } from "./request";
 import styles from "./Homes.module.css";
 
+import { downloadCalendar } from "../../lib/calendar";
 import { dashboard, rupees } from "../../lib/dashboard";
 import { Inbox, type DueDashboard } from "./Inbox";
 import { Policy, PolicyFields } from "./Policy";
@@ -391,6 +392,16 @@ export function Items({ home }: { home: { id: string; role: string } }) {
                     {item.paid !== null && item.paidOn && (
                       <div>
                         Paid {rupees(item.paid)} on {date(item.paidOn)}
+                      </div>
+                    )}
+                    {item.status === "open" && (
+                      <div className={styles.row}>
+                        <button onClick={() => downloadCalendar(item)}>
+                          Add to calendar
+                        </button>
+                        <small>
+                          One-time .ics file · export again if the date changes
+                        </small>
                       </div>
                     )}
                     {canWrite && (
