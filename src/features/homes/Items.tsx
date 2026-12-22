@@ -4,6 +4,7 @@ import { message, request } from "./request";
 import styles from "./Homes.module.css";
 
 import { dashboard, rupees } from "../../lib/dashboard";
+import { Inbox, type DueDashboard } from "./Inbox";
 import { Policy, PolicyFields } from "./Policy";
 
 type Dialog =
@@ -116,7 +117,10 @@ function Fields({ item }: { item?: Item }) {
         )}
       </div>
       {unit && (
-        <p>Interval saved for reference. Future dates aren’t generated yet.</p>
+        <p>
+          With rollover enabled, dates repeat from{" "}
+          {kind === "service" ? "completion" : "the scheduled date"}.
+        </p>
       )}
     </>
   );
@@ -200,8 +204,8 @@ function ItemDialog({
           </>
         ) : (
           <p>
-            Permanently delete “{dialog.item.title}” and its due date for
-            everyone in this home?
+            Permanently delete “{dialog.item.title}” and all its dates, payments
+            and reminders for everyone in this home?
           </p>
         )}
         {error && <p role="alert">{error}</p>}
@@ -226,30 +230,32 @@ function ItemDialog({
 }
 
 export function Items({ home }: { home: { id: string; role: string } }) {
-  const [items, setItems] = useState<Item[] | null>(null);
+  const [data, setData] = useState<DueDashboard | null>(null);
+  const items = data?.items;
   const [error, setError] = useState("");
   const [dialog, open] = useState<Dialog | null>(null);
   const [revision, reload] = useState(0);
+  const [day, setDay] = useState(todayIST);
   const canWrite = home.role !== "Viewer";
   useEffect(() => {
     let active = true;
-    request({ action: "items", home: home.id })
+    request({ action: "dashboard", home: home.id })
       .then((data) => {
         if (active) {
-          setItems(data);
+          setData(data);
           setError("");
         }
       })
       .catch((e) => {
         if (active) {
-          setItems(null);
+          setData(null);
           setError(message(e));
         }
       });
     return () => {
       active = false;
     };
-  }, [home, revision]);
+  }, [home, revision, day]);
   async function save(fields: FormData) {
     if (!dialog) return;
     try {
@@ -259,6 +265,7 @@ export function Items({ home }: { home: { id: string; role: string } }) {
         change: dialog.change,
         target: dialog.change === "create" ? dialog.id : dialog.item.id,
         version: dialog.change === "create" ? 0 : dialog.item.version,
+        sequence: dialog.change === "create" ? 1 : dialog.item.sequence,
         fields: Object.fromEntries(fields),
       });
       open(null);
@@ -266,9 +273,17 @@ export function Items({ home }: { home: { id: string; role: string } }) {
       reload((v) => v + 1);
     }
   }
-  const [day, setDay] = useState(todayIST);
+
   useEffect(() => {
-    const tick = () => setDay(todayIST());
+    let slot = Math.floor((Date.now() - 12600000) / 86400000);
+    const tick = () => {
+      setDay(todayIST());
+      const next = Math.floor((Date.now() - 12600000) / 86400000);
+      if (slot !== next) {
+        slot = next;
+        reload((v) => v + 1);
+      }
+    };
     const timer = setInterval(tick, 30000);
     window.addEventListener("focus", tick);
     return () => {
@@ -285,6 +300,9 @@ export function Items({ home }: { home: { id: string; role: string } }) {
   });
   return (
     <section className={styles.items}>
+      {data && (
+        <Inbox home={home} data={data} refresh={() => reload((v) => v + 1)} />
+      )}
       {items && (
         <div className={styles.summary}>
           <h2>{month} · IST</h2>
@@ -333,7 +351,7 @@ export function Items({ home }: { home: { id: string; role: string } }) {
                   {title} · {group.length}
                 </h3>
                 {group.map((item) => (
-                  <article key={item.id}>
+                  <article key={item.id + ":" + item.sequence}>
                     <div className={styles.row}>
                       <small>{kinds[item.kind]}</small>
                       <time dateTime={item.due}>
@@ -348,6 +366,7 @@ export function Items({ home }: { home: { id: string; role: string } }) {
                       {item.amount === null
                         ? "Not entered"
                         : rupees(item.amount)}
+                      {item.estimated && " (estimate)"}
                     </div>
                     {item.kind === "insurance" && (
                       <Policy
@@ -383,9 +402,13 @@ export function Items({ home }: { home: { id: string; role: string } }) {
                             Mark done
                           </button>
                         )}
-                        <button onClick={() => open({ change: "edit", item })}>
-                          Edit
-                        </button>
+                        {item.latest !== false && (
+                          <button
+                            onClick={() => open({ change: "edit", item })}
+                          >
+                            Edit
+                          </button>
+                        )}
                         {home.role === "Owner" && (
                           <button
                             className={styles.danger}

@@ -47,6 +47,17 @@ test("manual household dates across roles with real routes and embedded Postgres
         switch (req.url?.split("?")[0]) {
           case "/rest/v1/rpc/home_list":
             return send(await value("home_list()"));
+          case "/rest/v1/rpc/due_dashboard":
+            return send(await value("due_dashboard($1)", [body.p_home]));
+          case "/rest/v1/rpc/enable_rollover":
+            await value("enable_rollover($1)", [body.p_home]);
+            return send(null, 204);
+          case "/rest/v1/rpc/mark_reminder_read":
+            await value("mark_reminder_read($1,$2)", [
+              body.p_home,
+              body.p_notification,
+            ]);
+            return send(null, 204);
           case "/rest/v1/rpc/list_items":
             return send(await value("list_items($1)", [body.p_home]));
           case "/rest/v1/rpc/read_policy":
@@ -160,6 +171,33 @@ test("manual household dates across roles with real routes and embedded Postgres
     await expect(page.getByRole("article")).toHaveCount(10);
     await page.reload();
     await expect(page.getByRole("article")).toHaveCount(10);
+    await button("Enable rollover").click();
+    await expect(page.getByText("My reminders · 1 unread")).toBeVisible();
+    await button("Mark read").click();
+    await expect(page.getByText("My reminders · 0 unread")).toBeVisible();
+    const series = page
+      .getByRole("article")
+      .filter({ hasText: "Entry 1", hasNotText: "Entry 10" });
+    await series.getByText("Edit", { exact: true }).click();
+    await page
+      .getByRole("combobox", { name: "Schedule" })
+      .selectOption("years");
+    await button("Save item").click();
+    await expect(series).toContainText("Every 1 year");
+    await series.getByText("Mark done").click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Mark done" })
+      .click();
+    await expect(series).toHaveCount(2);
+    await expect(
+      series.filter({ hasText: "estimate" }).locator("time"),
+    ).toHaveAttribute("datetime", "2100-03-01");
+    await page.reload();
+    await expect(page.getByText("My reminders · 0 unread")).toBeVisible();
+    await button("Sign out").click();
+    await login(3);
+    await expect(button("Mark read")).toBeVisible();
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

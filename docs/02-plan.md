@@ -50,7 +50,7 @@ Use UUID keys unless indicated, creation timestamps and update timestamps for mu
 | insurance_details | (home_id, item_id), insurer, policy_ciphertext, covered_people_ciphertext, key_version, cover_paise. Insurance only. Premium and renewal date come from the relevant occurrence's amount and due date. |
 | document_details | (home_id, item_id), encrypted_number, encrypted_note, key_version. Expiry is the occurrence date. No original ID files. |
 | attachments | id, home_id, item_id, object_key unique, media_type, bytes, uploaded_by, state, purge_after. Private bytes in managed storage.objects, separate from metadata. |
-| notifications | id, home_id, occurrence_id, user_id, due_snapshot, offset_days, deliver_at, read_at, cancelled_at. Unique recipient, occurrence, due snapshot and offset. |
+| notifications | id, home_id, occurrence_id, user_id, due_snapshot, offset_days, deliver_at, read_at. Delete obsolete entries on rescheduling or completion. Unique recipient, occurrence, due snapshot and offset. |
 | push_subscriptions | id, user_id, endpoint_hash unique, encrypted_endpoint_and_keys, revoked_at. One registration per browser profile. |
 | push_deliveries | (notification_id, subscription_id), state, attempts, lease_until, retry_at, last_error_code. Match recipient and device owner. |
 | scan_months | (user_id, month_ist), held, used. Nonnegative counts with held + used at most 10. Shared across homes. |
@@ -141,6 +141,6 @@ Work in order. A milestone closes only when its working result and checks are re
 
 ## Release boundary
 
-W1.4 is live. Approval extends through [W1.5](03-insurance-dashboard.md) on a separate branch. Wait for explicit confirmation before merging it or starting later milestones. Owner-only deletion, separate scheduled and paid totals, reminder timings, renewal anchors and photo restrictions above are confirmed.
+[W1.5](03-insurance-dashboard.md) is live. Approval extends through [W1.6](03-rollover.md) with Owner opt-in during preview on a separate branch. Wait for explicit confirmation before merging it or starting later milestones. Owner-only deletion, separate scheduled and paid totals, reminder timings, renewal anchors and photo restrictions above are confirmed.
 
 W1.3 uses a private database key for invitation email digests and stores a masked hint (first character and domain) for pending invitations. Direct table access is denied. Scoped database functions check the verified account and current membership on each request. The initial sending limit is ten invitations per Owner per rolling hour across homes, including revoked invitations. This is separate from scanning limits.

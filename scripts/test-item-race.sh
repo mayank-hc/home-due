@@ -31,3 +31,24 @@ wins=0
 if wait "$first"; then wins=$((wins+1)); else grep -q item_changed "$logs/first"; fi
 if wait "$second"; then wins=$((wins+1)); else grep -q item_changed "$logs/second"; fi
 [[ "$wins" == 1 ]]
+
+# Two overlapping daily runs for one missed date must create exactly one successor.
+sql <<'SQL'
+update public.items set anchor_date='2096-01-31',interval_count=1,interval_unit='months'
+ where id='40000000-0000-4000-8000-000000000001';
+update public.occurrences set due_on='2096-01-31' where item_id='40000000-0000-4000-8000-000000000001';
+update public.homes set rollover_enabled=true where created_by='40000000-0000-4000-8000-000000000001';
+SQL
+daily() {
+  sql <<'SQL'
+begin;
+select homedue_private.run_daily('2096-02-01 09:00+05:30');
+select pg_sleep(1);
+commit;
+SQL
+}
+daily & first=$!
+daily & second=$!
+wait "$first"
+wait "$second"
+[[ "$(sql <<<"select count(*) from public.occurrences where item_id='40000000-0000-4000-8000-000000000001'")" == 2 ]]

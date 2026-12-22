@@ -69,6 +69,7 @@ export async function POST(request: NextRequest) {
       target,
       change,
       version,
+      sequence = 1,
       fields,
     } = (await request.json().catch(() => null)) ?? {};
     const invalid = () => reply(400, "Check your details and try again.");
@@ -93,6 +94,21 @@ export async function POST(request: NextRequest) {
           return reply(503, "Couldn’t unlock this policy in this environment.");
         }
       }
+      case "dashboard":
+      case "enable":
+        if (!uuid(home)) return invalid();
+        result = await db.rpc(
+          action === "dashboard" ? "due_dashboard" : "enable_rollover",
+          { p_home: home },
+        );
+        break;
+      case "read":
+        if (!uuid(home) || !uuid(target)) return invalid();
+        result = await db.rpc("mark_reminder_read", {
+          p_home: home,
+          p_notification: target,
+        });
+        break;
       case "items":
         if (!uuid(home)) return invalid();
         result = await db.rpc("list_items", { p_home: home });
@@ -110,6 +126,13 @@ export async function POST(request: NextRequest) {
             400,
             "Check the title, dates and schedule. Use positive amounts or zero with up to two decimal places.",
           );
+        if (
+          !Number.isSafeInteger(sequence) ||
+          sequence < 1 ||
+          sequence > 2147483647
+        )
+          return invalid();
+        Object.assign(values, { sequence });
         const insurance = "kind" in values && values.kind === "insurance";
         if (insurance) {
           try {

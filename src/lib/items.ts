@@ -7,6 +7,9 @@ export const kinds = {
 };
 export const units = ["days", "months", "years"] as const;
 export type Item = {
+  sequence?: number;
+  latest?: boolean;
+  estimated?: boolean;
   insurer?: string | null;
   cover?: number | null;
   id: string;

@@ -281,3 +281,24 @@
     width: 100%;
   }
 }
+.inbox {
+  margin-bottom: 20px;
+  padding: 16px;
+  border: 1px solid #dce5dd;
+  border-radius: 16px;
+}
+.inbox h2 {
+  font-size: 17px;
+}
+.inbox .row {
+  margin-top: 12px;
+  border-top: 1px solid #dce5dd;
+  padding-top: 12px;
+}
+.inbox .row div {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+.inbox p {
+  font-size: 15px;
+}
