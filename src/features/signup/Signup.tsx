@@ -1,6 +1,6 @@
 "use client";
 import { createClient } from "@supabase/supabase-js";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import styles from "./Signup.module.css";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -16,16 +16,12 @@ const auth =
       }).auth
     : null;
 
-export default function Signup() {
+export default function Signup({ onSignIn }: { onSignIn: () => void }) {
   const [step, setStep] = useState<"signup" | "verify" | "done">("signup");
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [show, setShow] = useState(false);
   const [message, setMessage] = useState("");
-  useEffect(() => {
-    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator)
-      void navigator.serviceWorker.register("/sw.js").catch(() => {});
-  }, []);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy || !auth) return;
@@ -122,7 +118,7 @@ export default function Signup() {
               Enter the code we sent to <strong>{email}</strong>.
             </>
           ) : (
-            "Your HomeDue account is ready. You can close this window."
+            "Your HomeDue account is ready. Sign in to continue."
           )}
         </p>
       </div>
@@ -200,6 +196,11 @@ export default function Signup() {
           {message && <p role="alert">{message}</p>}
         </form>
       )}
+      <div className={styles.links}>
+        <button disabled={busy} onClick={onSignIn}>
+          {step === "done" ? "Sign in" : "Back to sign in"}
+        </button>
+      </div>
     </div>
   );
 }

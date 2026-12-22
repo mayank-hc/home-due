@@ -1,6 +1,6 @@
 # HomeDue contributor rules
 
-Read [the brief](docs/01-understand.md), [the plan](docs/02-plan.md) and the latest [evidence](docs/codex-evidence.md) before changing behaviour. Stage 3 approval covers only setup, signup, email verification and disposable domain blocking. Treat unresolved choices as proposals.
+Read [the brief](docs/01-understand.md), [the plan](docs/02-plan.md) and the latest [evidence](docs/codex-evidence.md) before changing behaviour. Stage 3 approval currently extends through W1.2 and deploying main to Vercel Hobby. Wait for owner confirmation before merging W1.2. Treat unresolved choices as proposals.
 
 ## Project layout after approval
 

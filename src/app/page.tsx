@@ -1,4 +1,4 @@
-import Signup from "../features/signup/Signup";
+import { Account } from "../features/signup/Account";
 import styles from "./page.module.css";
 export default function Page() {
   return (
@@ -37,7 +37,7 @@ export default function Page() {
         </div>
       </section>
       <section className={styles.right}>
-        <Signup />
+        <Account />
       </section>
     </main>
   );

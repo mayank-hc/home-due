@@ -62,3 +62,21 @@ The production preview submitted a real signup with a generated password. Supaba
 **Scope and limits.** The owner authorised closing [milestone 1](https://github.com/mayank-hc/home-due/issues/1) after verified signup. Local Docker was unavailable for pgTAP. No physical iPhone or Android installation was tested. Persistent sign-in and recovery remain under [issue 2](https://github.com/mayank-hc/home-due/issues/2). Work stops here.
 
 **CI follow-up.** The first Actions run passed lint, types, build, embedded PostgreSQL and browser checks. The local Supabase runner could not assume the managed Auth role. Changed the pgTAP test to inspect Auth grants and its read policy directly, retaining the domain and anonymous-access assertions. No production grants changed.
+
+**Merge.** Reviewed [PR #11](https://github.com/mayank-hc/home-due/pull/11) including Auth, database permissions, cache scope and tracked configuration. GitHub Actions passed after retrying a runner port conflict. Merged to main at 3cfd26f and verified the local and remote main commits matched before branching.
+
+## Stage 3 · Milestone 2 · Account access
+
+**Model and reasoning.** Codex based on GPT-6. The configured effort level was not visible. Reviewed Supabase session handling and Next.js cookie guidance, then tested sign-in and recovery separately because a password reset must not leave a normal browser session behind.
+
+**Decisions and scope.** The owner authorised [issue #2](https://github.com/mayank-hc/home-due/issues/2), an existing test account for recovery and production deployment of main. The owner will enter credentials privately. Leave W1.2 unmerged pending confirmation. The earlier custom SMTP decision supersedes the issue’s original HTTPS email hook proposal.
+
+**Implementation.** Added sign-in, session restoration, sign-out on this device and eight-digit password recovery. The server checks origin and confirmed email, stores session cookies with HttpOnly and SameSite protection and keeps recovery credentials in memory for one request. Saved the matching recovery email in Supabase using existing Resend SMTP. See [browser instructions](03-account-access.md).
+
+**Verification.** Local lint, type checking, production build, embedded database tests and three Playwright tests passed. Covered recovery, invalid codes, mismatched passwords, resend, throttling, unconfirmed access, old password rejection, sign-in, reload, sign-out, rejected cross-origin requests and signup. Browser automation used a loopback fake Auth service. Checked the running production build returned an anonymous, uncached session without credentials.
+
+**Deployment.** The owner removed an initial project in the wrong workspace. Imported mayank-hc/home-due into HC on Vercel Hobby with the Next.js preset, NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. No secret values were committed. Confirmed [production](https://home-due.vercel.app) was ready from the merged main commit and verified Vercel’s main branch trigger. Set the Supabase Site URL to https://homedue.hostingcultures.com and allowed the exact root redirect. Added that domain to Vercel production and supplied the assigned CNAME to the owner for DNS setup.
+
+**Live result.** The owner confirmed that password recovery, sign-in, refresh and sign-out all worked on the W1.2 build with the existing test account. After the owner saved DNS, public resolution returned the assigned Vercel CNAME. The [custom domain](https://homedue.hostingcultures.com/) served the main signup page over HTTPS with status 200. The web manifest also returned 200. Vercel built the branch preview separately. [PR #12](https://github.com/mayank-hc/home-due/pull/12) remains a draft for owner review.
+
+**CI.** Both the [push checks](https://github.com/mayank-hc/home-due/actions/runs/50976828309) and [PR checks](https://github.com/mayank-hc/home-due/actions/runs/50976837000) passed for the implementation, including local Supabase and pgTAP on the runner.
