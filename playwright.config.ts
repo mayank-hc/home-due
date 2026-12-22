@@ -12,7 +12,7 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 120000,
     env: {
-      NEXT_PUBLIC_SUPABASE_URL: "https://auth.example.invalid",
+      NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:3110",
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
       NEXT_TELEMETRY_DISABLED: "1",
     },

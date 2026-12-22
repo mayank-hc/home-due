@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 export const metadata: Metadata = {
-  title: "HomeDue · Create account",
+  title: "HomeDue · Account",
   description: "One place for your household due dates.",
   icons: { icon: "/home-192.png", apple: "/home-192.png" },
 };

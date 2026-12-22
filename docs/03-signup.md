@@ -1,6 +1,6 @@
 # Stage 3 · W1.1 verified signup
 
-This milestone ends at **Email verified**. It uses a short-lived, in-memory Supabase client and signs out after verification. No household screens or persistent login yet.
+W1.1 ends at **Email verified**. It uses a short-lived, in-memory Supabase client and signs out after verification. In [W1.2](03-account-access.md), choose **Create account** from the sign-in screen to open this flow.
 
 ## Hosted setup
 
@@ -19,5 +19,5 @@ Use a fresh address each time. For Gmail, add a unique tag before the @, such as
 - Confirm that a password under ten characters fails locally. After checking the hook is active, try a synthetic address under mailinator.com using a throwaway test password. Expect a permanent email warning and no email or account.
 - Click **Send verification code**. Leave that tab open. Check Authentication → Users for the unconfirmed account. Look for **Verify your HomeDue email** from no-reply@homedue.hostingcultures.com. Enter the eight digits in HomeDue within 15 minutes and press **Verify email**. Expect **Email verified** and a confirmation timestamp in Supabase. To check resend, wait for the cooldown and use the newest code. Never share passwords or codes.
 - Install the PWA from an HTTPS preview or localhost in a supported browser. Run `npm run build` and `npm start` for production mode. Load once online, then reload offline. Expect an offline message. Only that static page is cached.
-- For repeatable offline checks run `npm test` for the embedded PostgreSQL hook tests and `npm run test:e2e` for simulated Auth responses in Chromium. Install the browser with `npx playwright install chromium --only-shell`. Run `npm run lint` and `npm run typecheck` too. The browser tests use an invalid test hostname and no real inbox.
+- For repeatable offline checks run `npm test` for the embedded PostgreSQL hook tests and `npm run test:e2e` for simulated Auth responses in Chromium. Install the browser with `npx playwright install chromium --only-shell`. Run `npm run lint` and `npm run typecheck` too. The browser tests use a loopback test endpoint and no real inbox.
 - For the full local Supabase stack use Docker, `npm run domains`, `npx supabase start` and `npx supabase test db`. Use local project values and the local inbox URL printed by the CLI for a separate local test. Do not reset hosted data.

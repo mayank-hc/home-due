@@ -5,7 +5,7 @@ test("mobile signup, block, invalid code, resend and verify", async ({
   const email = "pilot@example.com";
   const user = { id: "pilot", email, identities: [{}] };
   let resent = false;
-  await page.route("https://auth.example.invalid/**", async (route) => {
+  await page.route("http://127.0.0.1:3110/**", async (route) => {
     const req = route.request();
     const path = new URL(req.url()).pathname;
     const body = req.postDataJSON();
@@ -40,6 +40,7 @@ test("mobile signup, block, invalid code, resend and verify", async ({
     return route.abort();
   });
   await page.goto("/");
+  await page.getByRole("button", { name: "Create account" }).click();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390);
