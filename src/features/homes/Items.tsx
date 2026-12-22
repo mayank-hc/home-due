@@ -6,6 +6,7 @@ import styles from "./Homes.module.css";
 import { downloadCalendar } from "../../lib/calendar";
 import { dashboard, rupees } from "../../lib/dashboard";
 import { Inbox, type DueDashboard } from "./Inbox";
+import { Photos } from "./Photos";
 import { Policy, PolicyFields } from "./Policy";
 
 type Dialog =
@@ -205,8 +206,8 @@ function ItemDialog({
           </>
         ) : (
           <p>
-            Permanently delete “{dialog.item.title}” and all its dates, payments
-            and reminders for everyone in this home?
+            Permanently delete “{dialog.item.title}” and all its dates, photos,
+            payments and reminders for everyone in this home?
           </p>
         )}
         {error && <p role="alert">{error}</p>}
@@ -385,6 +386,13 @@ export function Items({ home }: { home: { id: string; role: string } }) {
                           ? "completion"
                           : "due date"}
                       </div>
+                    )}
+                    {["bill", "warranty", "service"].includes(item.kind) && (
+                      <Photos
+                        key={item.version + ":" + revision + ":" + home.role}
+                        item={item}
+                        home={home}
+                      />
                     )}
                     {item.completed && (
                       <strong>✓ Done · {date(item.completed)}</strong>

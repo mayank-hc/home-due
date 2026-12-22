@@ -6,12 +6,15 @@ import {
   pushPublicKey,
 } from "../../../server/push";
 import { sessionClient } from "../../../server/session";
+import { cleanup, photoServer } from "../../../server/photos";
 import { invite } from "../../../server/invite";
 import { itemValues } from "../../../lib/items";
 import { insuranceValues, revealPolicy } from "../../../server/insurance";
 
 const messages = new Map(
   Object.entries({
+    attached_photo:
+      "Ask the Owner to remove photos before changing this category.",
     protected_policy: "An item with a saved policy must stay in Insurance.",
     item_changed:
       "Someone changed or deleted this item. Check the refreshed list and try again.",
@@ -188,6 +191,14 @@ export async function POST(request: NextRequest) {
           p_version: version,
           p_values: values,
         });
+        if (
+          !result.error &&
+          change === "delete" &&
+          process.env.PHOTO_STORAGE_KEY
+        ) {
+          // Cleanup failure cannot undo the completed deletion. Cron retries it.
+          await cleanup(photoServer()).catch(() => {});
+        }
         if (insurance && result.error?.code === "PGRST202")
           return reply(
             503,

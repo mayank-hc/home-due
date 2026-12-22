@@ -9,9 +9,29 @@ test("manual household dates across roles with real routes and embedded Postgres
   test.setTimeout(120000);
   page.setDefaultTimeout(10000);
   const { db, value, id, actor } = await itemDatabase();
-  // Only Auth and PostgREST transport are simulated. Run each RPC under its caller's identity.
+  // Auth, Storage and PostgREST transport are simulated. Run each RPC under its caller's identity.
   let queue = Promise.resolve();
+  const objects = new Map<string, Buffer>();
   const server = createServer(async (req, res) => {
+    if (req.url?.startsWith("/storage/v1/object/")) {
+      const chunks: Buffer[] = [];
+      for await (const chunk of req) chunks.push(chunk);
+      const bytes = Buffer.concat(chunks);
+      const key = req.url.split("?")[0].split("/").pop()!;
+      if (req.method === "GET") {
+        const file = objects.get(key);
+        res.writeHead(file ? 200 : 404, { "Content-Type": "image/jpeg" });
+        res.end(file);
+        return;
+      }
+      if (req.method === "POST") objects.set(key, bytes);
+      if (req.method === "DELETE")
+        for (const name of JSON.parse(bytes.toString()).prefixes)
+          objects.delete(name);
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(req.method === "DELETE" ? "[]" : "{}");
+      return;
+    }
     let text = "";
     for await (const chunk of req) text += chunk;
     const body = JSON.parse(text || "{}");
@@ -43,8 +63,26 @@ test("manual household dates across roles with real routes and embedded Postgres
     }
     queue = queue
       .then(async () => {
-        await actor(n);
+        if (req.headers.apikey === "fixture-storage")
+          await db.exec("reset role;set role service_role");
+        else await actor(n);
         switch (req.url?.split("?")[0]) {
+          case "/rest/v1/rpc/photo_ticket":
+            return send(await value("photo_ticket($1)", [body.p_user]));
+          case "/rest/v1/rpc/photo_action":
+            return send(
+              await value("photo_action($1,$2,$3,$4,$5,$6,$7)", [
+                body.p_ticket,
+                body.p_action,
+                body.p_home,
+                body.p_item,
+                body.p_seq,
+                body.p_photo,
+                body.p_bytes,
+              ]),
+            );
+          case "/rest/v1/rpc/photo_cleanup":
+            return send(await value("photo_cleanup($1)", [body.p_done]));
           case "/rest/v1/rpc/home_list":
             return send(await value("home_list()"));
           case "/rest/v1/rpc/due_dashboard":
@@ -141,6 +179,16 @@ test("manual household dates across roles with real routes and embedded Postgres
     await expect(policy).toContainText("₹5,00,000");
     await expect(policy).not.toContainText("DEMO-3");
     await expect(button("Delete")).toHaveCount(0);
+    const warranty = page
+      .getByRole("article")
+      .filter({ hasText: "Entry 1", hasNotText: "Entry 10" });
+    await warranty.getByText("Warranty photos").click();
+    await field("Choose warranty photo").setInputFiles("public/home-192.png");
+    await warranty.getByRole("checkbox").check();
+    await button("Save photo").click();
+    await expect(button("Open photo 1")).toBeVisible();
+    await expect(button("Remove photo 1")).toHaveCount(0);
+    expect(objects.size).toBe(1);
     await item.getByText("Edit", { exact: true }).click();
     await field("Title").fill("RO visit");
     await button("Save item").click();
@@ -157,6 +205,11 @@ test("manual household dates across roles with real routes and embedded Postgres
     await login(3);
     await expect(item).toContainText("RO visit");
     await expect(page.getByText("₹650", { exact: true })).toBeVisible();
+    await warranty.getByText("Warranty photos").click();
+    await button("Open photo 1").click();
+    await expect(warranty.getByRole("img")).toBeVisible();
+    await expect(button("Save photo")).toHaveCount(0);
+    await expect(button("Remove photo 1")).toHaveCount(0);
     await policy.getByText("Reveal details").click();
     await expect(policy).toContainText("DEMO-3");
     await expect(policy).toContainText("Fictional family");
@@ -166,6 +219,11 @@ test("manual household dates across roles with real routes and embedded Postgres
       await expect(button(name)).toHaveCount(0);
     await button("Sign out").click();
     await login(1);
+    await warranty.getByText("Warranty photos").click();
+    page.once("dialog", (dialog) => dialog.accept());
+    await button("Remove photo 1").click();
+    await expect(warranty.getByText("Photo removed.")).toBeVisible();
+    expect(objects.size).toBe(0);
     await item.getByText("Delete").click();
     await button("Delete item").click();
     await expect(page.getByRole("article")).toHaveCount(10);

@@ -141,7 +141,9 @@ Work in order. A milestone closes only when its working result and checks are re
 
 ## Release boundary
 
-[W1.6](03-rollover.md) is live with Owner opt-in. Approval extends through [W1.7](03-push-calendar.md) on a separate branch. Wait for explicit confirmation before merging it or starting later milestones. Owner-only deletion, separate scheduled and paid totals, reminder timings, renewal anchors and photo restrictions above are confirmed.
+[W1.7](03-push-calendar.md) is live with device opt-in. Approval extends through [W1.8](03-attachments.md) on a separate branch. Wait for explicit confirmation before merging it or starting later milestones. Owner-only deletion, separate scheduled and paid totals, reminder timings, renewal anchors and photo restrictions above are confirmed.
+
+W1.8 uses a private bucket, authorized server downloads and separate Supabase server credentials for the trusted preview branch and Production. Photo storage stops at 800 MB across homes. Pending and unpurged bytes count toward the limits. Only bill and service receipts and warranty photos are eligible.
 
 The W1.7 production worker uses short-lived database tickets and a fixed HTTPS URL. Preview users can manually dispatch their own pending preview alerts. Device records are deleted on revocation, with pending deliveries removed by cascade. Keep setup and keys separate across environments.
 
