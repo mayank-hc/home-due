@@ -30,6 +30,7 @@ create function auth.uid() returns uuid language sql as $$select current_setting
   await db.exec("insert into public.blocked_domains values ('mailinator.com')");
   await db.exec(read("202612220001_family_homes"));
   await db.exec(read("202612220002_manual_items"));
+  await db.exec(read("202612230001_insurance"));
   await actor(1);
   const home = await value("create_home('Pune')");
   for (const n of [2, 3]) {
