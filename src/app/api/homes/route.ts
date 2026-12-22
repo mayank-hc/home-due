@@ -2,9 +2,11 @@ import { type NextRequest, NextResponse } from "next/server";
 import { sessionClient } from "../../../server/session";
 import { invite } from "../../../server/invite";
 import { itemValues } from "../../../lib/items";
+import { insuranceValues, revealPolicy } from "../../../server/insurance";
 
 const messages = new Map(
   Object.entries({
+    protected_policy: "An item with a saved policy must stay in Insurance.",
     item_changed:
       "Someone changed or deleted this item. Check the refreshed list and try again.",
     access_denied: "Your role doesn’t allow this action. Refresh your home.",
@@ -72,6 +74,25 @@ export async function POST(request: NextRequest) {
     const invalid = () => reply(400, "Check your details and try again.");
     let result;
     switch (action) {
+      case "policy": {
+        if (!uuid(home) || !uuid(target) || !Number.isInteger(version))
+          return invalid();
+        const { data, error } = await db.rpc("read_policy", {
+          p_home: home,
+          p_item: target,
+          p_version: version,
+        });
+        if (error || !data)
+          return reply(
+            403,
+            "Policy unavailable. Refresh and check your membership.",
+          );
+        try {
+          return reply(200, "", revealPolicy(home, target, data));
+        } catch {
+          return reply(503, "Couldn’t unlock this policy in this environment.");
+        }
+      }
       case "items":
         if (!uuid(home)) return invalid();
         result = await db.rpc("list_items", { p_home: home });
@@ -89,13 +110,40 @@ export async function POST(request: NextRequest) {
             400,
             "Check the title, dates and schedule. Use positive amounts or zero with up to two decimal places.",
           );
-        result = await db.rpc("change_item", {
+        const insurance = "kind" in values && values.kind === "insurance";
+        if (insurance) {
+          try {
+            const details = insuranceValues(
+              home,
+              target,
+              fields,
+              change === "create",
+            );
+            if (!details)
+              return reply(
+                400,
+                "Check insurer, cover amount, policy number and people covered.",
+              );
+            Object.assign(values, details);
+          } catch {
+            return reply(
+              503,
+              "Insurance encryption isn’t configured. Please try again later.",
+            );
+          }
+        }
+        result = await db.rpc(insurance ? "save_insurance" : "change_item", {
           p_home: home,
           p_action: change,
           p_item: target,
           p_version: version,
           p_values: values,
         });
+        if (insurance && result.error?.code === "PGRST202")
+          return reply(
+            503,
+            "Insurance storage isn’t ready yet. Nothing was saved.",
+          );
         break;
       }
       case "list":

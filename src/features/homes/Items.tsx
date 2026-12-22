@@ -3,11 +3,12 @@ import { type Item, kinds, todayIST, units } from "../../lib/items";
 import { message, request } from "./request";
 import styles from "./Homes.module.css";
 
+import { dashboard, rupees } from "../../lib/dashboard";
+import { Policy, PolicyFields } from "./Policy";
+
 type Dialog =
   | { change: "create"; id: string }
   | { change: "edit" | "complete" | "delete"; item: Item };
-const rupees = (value: number) =>
-  "₹" + (value / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 });
 const date = (value: string) =>
   new Date(value).toLocaleDateString("en-IN", {
     timeZone: "Asia/Kolkata",
@@ -15,14 +16,24 @@ const date = (value: string) =>
   });
 
 function Fields({ item }: { item?: Item }) {
+  const [kind, setKind] = useState<string>(item?.kind ?? "bill");
+  const insurance = kind === "insurance";
   const [unit, setUnit] = useState<string>(item?.unit ?? "");
   return (
     <>
       <label>
         Category
-        <select name="kind" defaultValue={item?.kind}>
+        <select
+          name="kind"
+          value={kind}
+          onChange={(e) => setKind(e.target.value)}
+        >
           {Object.entries(kinds).map(([k, label]) => (
-            <option key={k} value={k}>
+            <option
+              key={k}
+              value={k}
+              disabled={Boolean(item?.insurer) && k !== "insurance"}
+            >
               {label}
             </option>
           ))}
@@ -53,7 +64,7 @@ function Fields({ item }: { item?: Item }) {
       </small>
       <div className={styles.pair}>
         <label>
-          Due date
+          {insurance ? "Renewal date" : "Due date"}
           <input
             type="date"
             min="1900-01-01"
@@ -64,7 +75,7 @@ function Fields({ item }: { item?: Item }) {
           />
         </label>
         <label>
-          Amount (₹, optional)
+          {insurance ? "Premium (₹, optional)" : "Amount (₹, optional)"}
           <input
             name="amount"
             inputMode="decimal"
@@ -73,6 +84,7 @@ function Fields({ item }: { item?: Item }) {
           />
         </label>
       </div>
+      {insurance && <PolicyFields item={item} />}
       <div className={styles.pair}>
         <label>
           Schedule
@@ -254,8 +266,41 @@ export function Items({ home }: { home: { id: string; role: string } }) {
       reload((v) => v + 1);
     }
   }
+  const [day, setDay] = useState(todayIST);
+  useEffect(() => {
+    const tick = () => setDay(todayIST());
+    const timer = setInterval(tick, 30000);
+    window.addEventListener("focus", tick);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", tick);
+    };
+  }, []);
+  const today = day;
+  const summary = dashboard(items ?? [], today);
+  const month = new Date(today).toLocaleDateString("en-IN", {
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Kolkata",
+  });
   return (
     <section className={styles.items}>
+      {items && (
+        <div className={styles.summary}>
+          <h2>{month} · IST</h2>
+          <div className={styles.pair}>
+            <div>
+              Scheduled<strong>{rupees(summary.scheduled)}</strong>
+            </div>
+            <div>
+              Paid<strong>{rupees(summary.paid)}</strong>
+            </div>
+          </div>
+          {summary.missing > 0 && (
+            <small>{summary.missing} due this month without an amount</small>
+          )}
+        </div>
+      )}
       <div className={styles.row}>
         <h2>Due dates</h2>
         {canWrite && (
@@ -274,52 +319,88 @@ export function Items({ home }: { home: { id: string; role: string } }) {
       ) : items.length === 0 ? (
         <p>No due dates yet.</p>
       ) : (
-        items.map((item) => (
-          <article key={item.id}>
-            <div className={styles.row}>
-              <small>{kinds[item.kind]}</small>
-              <time dateTime={item.due}>{date(item.due)}</time>
-            </div>
-            <h3>{item.title}</h3>
-            {item.subject && <div>{item.subject}</div>}
-            {item.amount !== null && (
-              <div>Scheduled · {rupees(item.amount)}</div>
-            )}
-            {item.unit && (
-              <div>
-                Every {item.count}{" "}
-                {item.count === 1 ? item.unit.slice(0, -1) : item.unit} from{" "}
-                {item.basis === "completion" ? "completion" : "due date"}
+        (
+          [
+            ["Overdue", summary.overdue],
+            ["Upcoming", summary.upcoming],
+            ["Completed", summary.done],
+          ] as const
+        ).map(
+          ([title, group]) =>
+            group.length > 0 && (
+              <div key={title} data-group={title} className={styles.group}>
+                <h3>
+                  {title} · {group.length}
+                </h3>
+                {group.map((item) => (
+                  <article key={item.id}>
+                    <div className={styles.row}>
+                      <small>{kinds[item.kind]}</small>
+                      <time dateTime={item.due}>
+                        {item.kind === "insurance" ? "Renewal · " : ""}
+                        {date(item.due)}
+                      </time>
+                    </div>
+                    <h3>{item.title}</h3>
+                    {item.subject && <div>{item.subject}</div>}
+                    <div>
+                      {item.kind === "insurance" ? "Premium" : "Scheduled"} ·{" "}
+                      {item.amount === null
+                        ? "Not entered"
+                        : rupees(item.amount)}
+                    </div>
+                    {item.kind === "insurance" && (
+                      <Policy
+                        home={home.id}
+                        item={item}
+                        key={item.version + ":" + revision}
+                      />
+                    )}
+                    {item.unit && (
+                      <div>
+                        Every {item.count}{" "}
+                        {item.count === 1 ? item.unit.slice(0, -1) : item.unit}{" "}
+                        from{" "}
+                        {item.basis === "completion"
+                          ? "completion"
+                          : "due date"}
+                      </div>
+                    )}
+                    {item.completed && (
+                      <strong>✓ Done · {date(item.completed)}</strong>
+                    )}
+                    {item.paid !== null && item.paidOn && (
+                      <div>
+                        Paid {rupees(item.paid)} on {date(item.paidOn)}
+                      </div>
+                    )}
+                    {canWrite && (
+                      <div className={styles.row}>
+                        {item.status === "open" && (
+                          <button
+                            onClick={() => open({ change: "complete", item })}
+                          >
+                            Mark done
+                          </button>
+                        )}
+                        <button onClick={() => open({ change: "edit", item })}>
+                          Edit
+                        </button>
+                        {home.role === "Owner" && (
+                          <button
+                            className={styles.danger}
+                            onClick={() => open({ change: "delete", item })}
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </article>
+                ))}
               </div>
-            )}
-            {item.completed && <strong>✓ Done · {date(item.completed)}</strong>}
-            {item.paid !== null && item.paidOn && (
-              <div>
-                Paid {rupees(item.paid)} on {date(item.paidOn)}
-              </div>
-            )}
-            {canWrite && (
-              <div className={styles.row}>
-                {item.status === "open" && (
-                  <button onClick={() => open({ change: "complete", item })}>
-                    Mark done
-                  </button>
-                )}
-                <button onClick={() => open({ change: "edit", item })}>
-                  Edit
-                </button>
-                {home.role === "Owner" && (
-                  <button
-                    className={styles.danger}
-                    onClick={() => open({ change: "delete", item })}
-                  >
-                    Delete
-                  </button>
-                )}
-              </div>
-            )}
-          </article>
-        ))
+            ),
+        )
       )}
       {dialog && canWrite && (
         <ItemDialog dialog={dialog} save={save} close={() => open(null)} />

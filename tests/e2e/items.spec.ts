@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 import { expect, test } from "@playwright/test";
 import { itemDatabase } from "../item-db";
+import { todayIST } from "../../src/lib/items";
 
 test("manual household dates across roles with real routes and embedded Postgres", async ({
   page,
@@ -48,14 +49,28 @@ test("manual household dates across roles with real routes and embedded Postgres
             return send(await value("home_list()"));
           case "/rest/v1/rpc/list_items":
             return send(await value("list_items($1)", [body.p_home]));
+          case "/rest/v1/rpc/read_policy":
+            return send(
+              await value("read_policy($1,$2,$3)", [
+                body.p_home,
+                body.p_item,
+                String(body.p_version),
+              ]),
+            );
+          case "/rest/v1/rpc/save_insurance":
           case "/rest/v1/rpc/change_item":
-            await value("change_item($1,$2,$3,$4,$5)", [
-              body.p_home,
-              body.p_action,
-              body.p_item,
-              String(body.p_version),
-              JSON.stringify(body.p_values),
-            ]);
+            await value(
+              req.url?.startsWith("/rest/v1/rpc/save_insurance")
+                ? "save_insurance($1,$2,$3,$4,$5)"
+                : "change_item($1,$2,$3,$4,$5)",
+              [
+                body.p_home,
+                body.p_action,
+                body.p_item,
+                String(body.p_version),
+                JSON.stringify(body.p_values),
+              ],
+            );
             return send(null, 204);
           default:
             return send({}, 400);
@@ -86,8 +101,17 @@ test("manual household dates across roles with real routes and embedded Postgres
           ["service", "warranty", "document", "insurance", "bill"][i % 5],
         );
       await field("Title").fill("Entry " + i);
-      await field("Due date").fill("2029-03-01");
-      await field("Amount (₹, optional)").fill("700.05");
+      if (i % 5 === 3) {
+        await field("Renewal date").fill(i === 3 ? todayIST() : "2000-01-01");
+        await field("Premium (₹, optional)").fill("71000");
+        await field("Insurer").fill("Sample Insurance");
+        await field("Cover amount (₹)").fill("500000");
+        await field("Policy number").fill("DEMO-" + i);
+        await field("People covered").fill("Fictional family");
+      } else {
+        await field("Due date").fill("2099-03-01");
+        await field("Amount (₹, optional)").fill("700.05");
+      }
       if (i === 0) {
         await page
           .getByRole("combobox", { name: "Schedule" })
@@ -100,6 +124,11 @@ test("manual household dates across roles with real routes and embedded Postgres
     const item = page
       .getByRole("article")
       .filter({ hasText: "Every 3 months" });
+    const policy = page.getByRole("article").filter({ hasText: "Entry 3" });
+    await expect(page.getByText("₹71,000", { exact: true })).toBeVisible();
+    await expect(page.getByText("Overdue · 1")).toBeVisible();
+    await expect(policy).toContainText("₹5,00,000");
+    await expect(policy).not.toContainText("DEMO-3");
     await expect(button("Delete")).toHaveCount(0);
     await item.getByText("Edit", { exact: true }).click();
     await field("Title").fill("RO visit");
@@ -116,6 +145,12 @@ test("manual household dates across roles with real routes and embedded Postgres
     await button("Sign out").click();
     await login(3);
     await expect(item).toContainText("RO visit");
+    await expect(page.getByText("₹650", { exact: true })).toBeVisible();
+    await policy.getByText("Reveal details").click();
+    await expect(policy).toContainText("DEMO-3");
+    await expect(policy).toContainText("Fictional family");
+    await policy.getByText("Hide details").click();
+    await expect(policy).not.toContainText("DEMO-3");
     for (const name of ["Edit", "Mark done", "Add item", "Delete"])
       await expect(button(name)).toHaveCount(0);
     await button("Sign out").click();

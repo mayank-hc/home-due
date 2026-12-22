@@ -1,4 +1,5 @@
 import { defineConfig } from "@playwright/test";
+import { randomBytes } from "node:crypto";
 export default defineConfig({
   testDir: "tests/e2e",
   workers: 1,
@@ -12,6 +13,7 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 120000,
     env: {
+      INSURANCE_KEY_V1: randomBytes(32).toString("hex"),
       NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:3110",
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
       NEXT_TELEMETRY_DISABLED: "1",
