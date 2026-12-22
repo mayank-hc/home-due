@@ -302,3 +302,44 @@
 .inbox p {
   font-size: 15px;
 }
+.photos {
+  margin: 12px 0;
+  min-width: 0;
+}
+.photos form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  background: #f4f8f5;
+  border-radius: 12px;
+  padding: 14px;
+  margin-top: 12px;
+}
+.photos input[type="file"] {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  font-size: 14px;
+}
+.photos img {
+  display: block;
+  width: 100%;
+  max-height: 65vh;
+  object-fit: contain;
+  margin: 12px auto;
+}
+.photos .consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+}
+.photos .consent input {
+  width: 19px;
+  min-width: 19px;
+  height: 19px;
+  margin: 0;
+}
+.photos .row {
+  margin: 10px 0;
+}

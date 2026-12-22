@@ -1,0 +1,17 @@
+begin;
+select plan(9);
+select ok(exists(select from storage.buckets where id='home-photos' and not public and file_size_limit=2000000),'Private size limited bucket');
+select ok(not has_function_privilege('authenticated','public.photo_ticket(uuid)','execute'),'No self-authorized tickets');
+select ok(not has_function_privilege('anon','public.photo_action(uuid,text,uuid,uuid,integer,uuid,integer)','execute'),'No anonymous metadata');
+select ok(not has_function_privilege('authenticated','public.photo_cleanup(text)','execute'),'No client purges');
+select is((select count(*)::int from cron.job where jobname='homedue-photo-cleanup' and active),1,'Cleanup scheduled');
+select lives_ok('select homedue_private.wake_photo_cleanup()','Idle cleanup works');
+insert into storage.objects(bucket_id,name) values('home-photos','fake.jpg');
+set local role authenticated;
+select is((select count(*)::int from storage.objects where bucket_id='home-photos' and name='fake.jpg'),0,'Even exact paths are private');
+select throws_ok($$insert into storage.objects(bucket_id,name) values('home-photos','bad.jpg')$$,'42501',null,'Cannot upload directly');
+set local role anon;
+select is((select count(*)::int from storage.objects where bucket_id='home-photos'),0,'Anonymous reads blocked');
+reset role;
+select * from finish();
+rollback;

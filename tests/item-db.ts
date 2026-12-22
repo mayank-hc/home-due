@@ -17,7 +17,7 @@ export async function itemDatabase() {
     return (await db.query<{ v: string }>("select " + sql + " as v", params))
       .rows[0].v;
   }
-  await db.exec(`create role anon; create role authenticated; create role supabase_auth_admin;
+  await db.exec(`create role service_role;create role anon; create role authenticated; create role supabase_auth_admin;
 create schema auth;
 create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,deleted_at timestamptz,banned_until timestamptz);
 create function auth.uid() returns uuid language sql as $$select current_setting('request.jwt.claim.sub', true)::uuid$$;`);
@@ -33,6 +33,7 @@ create function auth.uid() returns uuid language sql as $$select current_setting
   await db.exec(read("202612230001_insurance"));
   await db.exec(read("202612230002_rollover"));
   await db.exec(read("202612240001_push"));
+  await db.exec(read("202612250001_attachments"));
   await actor(1);
   const home = await value("create_home('Pune')");
   for (const n of [2, 3]) {
