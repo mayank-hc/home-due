@@ -141,6 +141,6 @@ Work in order. A milestone closes only when its working result and checks are re
 
 ## Release boundary
 
-W1.2 is live. Approval extends through [W1.3](03-family-homes.md) on a separate branch. Wait for explicit confirmation before merging it or starting later milestones. Owner-only deletion, separate scheduled and paid totals, reminder timings, renewal anchors and photo restrictions above are confirmed.
+W1.3 is live. Approval extends through [W1.4](03-manual-items.md) on a separate branch. Wait for explicit confirmation before merging it or starting later milestones. Owner-only deletion, separate scheduled and paid totals, reminder timings, renewal anchors and photo restrictions above are confirmed.
 
 W1.3 uses a private database key for invitation email digests and stores a masked hint (first character and domain) for pending invitations. Direct table access is denied. Scoped database functions check the verified account and current membership on each request. The initial sending limit is ten invitations per Owner per rolling hour across homes, including revoked invitations. This is separate from scanning limits.

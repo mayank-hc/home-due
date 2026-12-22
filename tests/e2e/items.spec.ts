@@ -1,0 +1,139 @@
+import { createServer } from "node:http";
+import { expect, test } from "@playwright/test";
+import { itemDatabase } from "../item-db";
+
+test("manual household dates across roles with real routes and embedded Postgres", async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  page.setDefaultTimeout(10000);
+  const { db, value, id, actor } = await itemDatabase();
+  // Only Auth and PostgREST transport are simulated. Run each RPC under its caller's identity.
+  let queue = Promise.resolve();
+  const server = createServer(async (req, res) => {
+    let text = "";
+    for await (const chunk of req) text += chunk;
+    const body = JSON.parse(text || "{}");
+    const n = Number(
+      (body.email || req.headers.authorization || "").match(/\d/)?.[0],
+    );
+    const send = (data: unknown, status = 200) => {
+      res.writeHead(status, { "Content-Type": "application/json" });
+      res.end(JSON.stringify(data));
+    };
+    const user = {
+      id: id(n),
+      email: "member" + n + "@example.com",
+      email_confirmed_at: "2026-01-01T00:00:00Z",
+    };
+    switch (req.url?.split("?")[0]) {
+      case "/auth/v1/token":
+        return send({
+          access_token: "fixture" + n,
+          refresh_token: "refresh",
+          expires_in: 3600,
+          token_type: "bearer",
+          user,
+        });
+      case "/auth/v1/user":
+        return send(user);
+      case "/auth/v1/logout":
+        return send(null, 204);
+    }
+    queue = queue
+      .then(async () => {
+        await actor(n);
+        switch (req.url?.split("?")[0]) {
+          case "/rest/v1/rpc/home_list":
+            return send(await value("home_list()"));
+          case "/rest/v1/rpc/list_items":
+            return send(await value("list_items($1)", [body.p_home]));
+          case "/rest/v1/rpc/change_item":
+            await value("change_item($1,$2,$3,$4,$5)", [
+              body.p_home,
+              body.p_action,
+              body.p_item,
+              String(body.p_version),
+              JSON.stringify(body.p_values),
+            ]);
+            return send(null, 204);
+          default:
+            return send({}, 400);
+        }
+      })
+      .catch(() => send({ message: "invalid_item" }, 400));
+  });
+  await new Promise<void>((resolve, reject) =>
+    server.on("error", reject).listen(3110, "127.0.0.1", resolve),
+  );
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const field = (name: string) => page.getByLabel(name, { exact: true });
+  async function login(n: number) {
+    await field("Email address").fill("member" + n + "@example.com");
+    await field("Password").fill("synthetic-test");
+    await button("Sign in").click();
+    await expect(page.getByRole("heading", { name: "Pune" })).toBeVisible();
+  }
+  try {
+    await page.goto("/");
+    await login(2);
+    for (let i = 0; i < 11; i++) {
+      await button("Add item").click();
+      await page
+        .getByRole("combobox", { name: "Category" })
+        .selectOption(
+          ["service", "warranty", "document", "insurance", "bill"][i % 5],
+        );
+      await field("Title").fill("Entry " + i);
+      await field("Due date").fill("2029-03-01");
+      await field("Amount (₹, optional)").fill("700.05");
+      if (i === 0) {
+        await page
+          .getByRole("combobox", { name: "Schedule" })
+          .selectOption("months");
+        await field("Every (in months)").fill("3");
+      }
+      await button("Save item").click();
+      await expect(page.getByRole("article")).toHaveCount(i + 1);
+    }
+    const item = page
+      .getByRole("article")
+      .filter({ hasText: "Every 3 months" });
+    await expect(button("Delete")).toHaveCount(0);
+    await item.getByText("Edit", { exact: true }).click();
+    await field("Title").fill("RO visit");
+    await button("Save item").click();
+    await expect(item).toContainText("RO visit");
+    await item.getByText("Mark done").click();
+    await field("Amount paid (₹, optional)").fill("650");
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Mark done" })
+      .click();
+    await expect(item).toContainText("Paid ₹650");
+    await expect(item).toContainText("₹700.05");
+    await button("Sign out").click();
+    await login(3);
+    await expect(item).toContainText("RO visit");
+    for (const name of ["Edit", "Mark done", "Add item", "Delete"])
+      await expect(button(name)).toHaveCount(0);
+    await button("Sign out").click();
+    await login(1);
+    await item.getByText("Delete").click();
+    await button("Delete item").click();
+    await expect(page.getByRole("article")).toHaveCount(10);
+    await page.reload();
+    await expect(page.getByRole("article")).toHaveCount(10);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  } finally {
+    server.closeAllConnections();
+    server.close();
+    await queue;
+    await db.close();
+  }
+});
