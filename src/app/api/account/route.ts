@@ -1,6 +1,6 @@
-import { createServerClient } from "@supabase/ssr";
+import { sessionClient } from "../../../server/session";
 import { createClient } from "@supabase/supabase-js";
-import { cookies } from "next/headers";
+
 import { type NextRequest, NextResponse } from "next/server";
 
 export async function POST(request: NextRequest) {
@@ -91,24 +91,7 @@ export async function POST(request: NextRequest) {
         await auth.signOut({ scope: "local" });
       }
     }
-    const jar = await cookies();
-    const { auth } = createServerClient(url, key, {
-      cookies: {
-        getAll: () => jar.getAll(),
-        setAll(changes, extra) {
-          for (const [name, value] of Object.entries(extra ?? {}))
-            headers.set(name, value);
-          for (const { name, value, options } of changes)
-            jar.set(name, value, {
-              ...options,
-              httpOnly: true,
-              sameSite: "lax",
-              secure,
-              path: "/",
-            });
-        },
-      },
-    });
+    const { auth } = await sessionClient(url, key, secure, headers);
     if (action === "logout") {
       const { error } = await auth.signOut({ scope: "local" });
       return error ? unavailable() : reply(200, "Signed out on this device.");

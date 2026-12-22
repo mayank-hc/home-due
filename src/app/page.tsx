@@ -2,7 +2,7 @@ import { Account } from "../features/signup/Account";
 import styles from "./page.module.css";
 export default function Page() {
   return (
-    <main className={styles.shell}>
+    <Account>
       <section className={styles.scene}>
         <div className={styles.brand}>
           <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden>
@@ -36,9 +36,6 @@ export default function Page() {
           </p>
         </div>
       </section>
-      <section className={styles.right}>
-        <Account />
-      </section>
-    </main>
+    </Account>
   );
 }

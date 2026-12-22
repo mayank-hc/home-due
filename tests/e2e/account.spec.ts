@@ -16,6 +16,7 @@ const session = {
 };
 let password = "original-fixture";
 let sent = false;
+let homeName = "";
 const server = createServer(async (req, res) => {
   let data = "";
   for await (const chunk of req) data += chunk;
@@ -26,6 +27,26 @@ const server = createServer(async (req, res) => {
   };
   const path = req.url?.split("?")[0];
   switch (path) {
+    case "/rest/v1/rpc/home_list":
+      return send(
+        homeName
+          ? [
+              {
+                id: "home",
+                name: homeName,
+                role: "Owner",
+                members: [
+                  { id: user.id, self: true, role: "Owner", label: email },
+                ],
+                pending: [],
+              },
+            ]
+          : [],
+      );
+    case "/rest/v1/rpc/create_home":
+      if (req.headers.authorization !== "Bearer fixture") return send({}, 401);
+      homeName = body.p_name;
+      return send("home");
     case "/auth/v1/token":
       if (body.email === "pending@example.com")
         return send({ msg: "Email not confirmed" }, 400);
@@ -115,6 +136,11 @@ test("recover, reject old password, persist verified session and sign out", asyn
   ).toBeTruthy();
   await page.reload();
   await expect(page.getByText(email)).toBeVisible();
+  await field("Home name").fill("  Test household  ");
+  await button("Create home").click();
+  await expect(
+    page.getByRole("heading", { name: "Test household", exact: true }),
+  ).toBeVisible();
   await button("Sign out").click();
   await expect(page.getByRole("status")).toContainText("Signed out");
   await page.reload();

@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
+import { Homes } from "../homes/Homes";
+import frame from "../../app/page.module.css";
 import Signup from "./Signup";
 import styles from "./Signup.module.css";
 
@@ -9,13 +11,11 @@ const titles = {
   signin: "Welcome back",
   recover: "Forgot your password?",
   reset: "Choose a new password",
-  account: "You’re signed in",
 };
 const labels = {
   signin: "Sign in",
   recover: "Send reset code",
   reset: "Update password",
-  account: "Sign out",
 };
 async function call(action: Action, values: Record<string, string> = {}) {
   const response = await fetch("/api/account", {
@@ -28,7 +28,7 @@ async function call(action: Action, values: Record<string, string> = {}) {
   if (!response.ok) throw new Error(result.message || "Please try again.");
   return result as { message: string; email?: string };
 }
-export function Account() {
+export function Account({ children }: { children: React.ReactNode }) {
   const [screen, setScreen] = useState<Screen>("signin");
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(true);
@@ -135,147 +135,162 @@ export function Account() {
       setBusy(false);
     }
   }
-  if (loading) return <p role="status">Checking your account…</p>;
-  if (screen === "signup") return <Signup onSignIn={() => go("signin")} />;
+  if (screen === "account")
+    return (
+      <Homes
+        email={email}
+        signOut={
+          <form onSubmit={submit}>
+            {error && <p role="alert">{error}</p>}
+            <button disabled={busy}>Sign out</button>
+          </form>
+        }
+      />
+    );
   return (
-    <div className={styles.panel}>
-      <div aria-live="polite">
-        <h1>{titles[screen]}</h1>
-        <p>
-          {screen === "account" ? (
-            <>
-              Your email is verified.
-              <br />
-              <strong>{email}</strong>
-            </>
-          ) : screen === "signin" ? (
-            "Sign in to your HomeDue account."
-          ) : screen === "recover" ? (
-            "Enter your account email to request a reset code."
-          ) : (
-            <>
-              If an account exists for <strong>{email}</strong>, enter the
-              eight-digit code from your email within 15 minutes.
-            </>
-          )}
-        </p>
-        {notice && <p role="status">{notice}</p>}
-      </div>
-      <form key={screen} method="post" onSubmit={submit}>
-        {(screen === "signin" || screen === "recover") && (
-          <>
-            <label htmlFor="account-email">Email address</label>
-            <input
-              id="account-email"
-              type="email"
-              name="email"
-              autoComplete="username"
-              placeholder="you@example.com"
-              required
-              maxLength={254}
-              value={email}
-              readOnly={busy}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </>
-        )}
-        {screen === "reset" && (
-          <>
-            <label htmlFor="reset-code">Reset code</label>
-            <input
-              id="reset-code"
-              name="code"
-              autoComplete="one-time-code"
-              inputMode="numeric"
-              pattern="[0-9]{8}"
-              maxLength={8}
-              required
-            />
-          </>
-        )}
-        {(screen === "signin" || screen === "reset") && (
-          <>
-            <label htmlFor="account-password">
-              {screen === "reset" ? "New password" : "Password"}
-            </label>
-            <div className={styles.password}>
-              <input
-                id="account-password"
-                type={visible ? "text" : "password"}
-                autoComplete={
-                  screen === "signin" ? "current-password" : "new-password"
-                }
-                name="password"
-                minLength={10}
-                maxLength={72}
-                required
-                readOnly={busy}
-              />
-              <button type="button" onClick={() => setVisible(!visible)}>
-                {visible ? "Hide" : "Show"}
-              </button>
-            </div>
-            {screen === "reset" && (
-              <>
-                <small>Use 10 to 72 characters.</small>
-                <label htmlFor="repeat">Confirm new password</label>
-                <input
-                  id="repeat"
-                  name="repeat"
-                  type="password"
-                  autoComplete="new-password"
-                  minLength={10}
-                  maxLength={72}
-                  required
-                  readOnly={busy}
-                />
-              </>
-            )}
-          </>
-        )}
-        {error && <p role="alert">{error}</p>}
-        <button className={styles.cta} disabled={busy}>
-          {busy ? "Please wait…" : labels[screen]}
-          <span aria-hidden>→</span>
-        </button>
-        <div className={styles.links}>
-          {screen === "signin" ? (
-            <>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => go("recover")}
-              >
-                Forgot password?
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => go("signup")}
-              >
-                Create account
-              </button>
-            </>
-          ) : (
-            screen !== "account" && (
-              <>
-                {screen === "reset" && (
-                  <button name="resend" formNoValidate disabled={busy}>
-                    Resend code
-                  </button>
+    <main className={frame.shell}>
+      {children}
+      <section className={frame.right}>
+        {loading ? (
+          <p role="status">Checking your account…</p>
+        ) : screen === "signup" ? (
+          <Signup onSignIn={() => go("signin")} />
+        ) : (
+          <div className={styles.panel}>
+            <div aria-live="polite">
+              <h1>{titles[screen]}</h1>
+              <p>
+                {screen === "signin" ? (
+                  "Sign in to your HomeDue account."
+                ) : screen === "recover" ? (
+                  "Enter your account email to request a reset code."
+                ) : (
+                  <>
+                    If an account exists for <strong>{email}</strong>, enter the
+                    eight-digit code from your email within 15 minutes.
+                  </>
                 )}
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => go("signin")}
-                >
-                  Back to sign in
-                </button>
-              </>
-            )
-          )}
-        </div>
-      </form>
-    </div>
+              </p>
+              {notice && <p role="status">{notice}</p>}
+            </div>
+            <form key={screen} method="post" onSubmit={submit}>
+              {(screen === "signin" || screen === "recover") && (
+                <>
+                  <label htmlFor="account-email">Email address</label>
+                  <input
+                    id="account-email"
+                    type="email"
+                    name="email"
+                    autoComplete="username"
+                    placeholder="you@example.com"
+                    required
+                    maxLength={254}
+                    value={email}
+                    readOnly={busy}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                </>
+              )}
+              {screen === "reset" && (
+                <>
+                  <label htmlFor="reset-code">Reset code</label>
+                  <input
+                    id="reset-code"
+                    name="code"
+                    autoComplete="one-time-code"
+                    inputMode="numeric"
+                    pattern="[0-9]{8}"
+                    maxLength={8}
+                    required
+                  />
+                </>
+              )}
+              {(screen === "signin" || screen === "reset") && (
+                <>
+                  <label htmlFor="account-password">
+                    {screen === "reset" ? "New password" : "Password"}
+                  </label>
+                  <div className={styles.password}>
+                    <input
+                      id="account-password"
+                      type={visible ? "text" : "password"}
+                      autoComplete={
+                        screen === "signin"
+                          ? "current-password"
+                          : "new-password"
+                      }
+                      name="password"
+                      minLength={10}
+                      maxLength={72}
+                      required
+                      readOnly={busy}
+                    />
+                    <button type="button" onClick={() => setVisible(!visible)}>
+                      {visible ? "Hide" : "Show"}
+                    </button>
+                  </div>
+                  {screen === "reset" && (
+                    <>
+                      <small>Use 10 to 72 characters.</small>
+                      <label htmlFor="repeat">Confirm new password</label>
+                      <input
+                        id="repeat"
+                        name="repeat"
+                        type="password"
+                        autoComplete="new-password"
+                        minLength={10}
+                        maxLength={72}
+                        required
+                        readOnly={busy}
+                      />
+                    </>
+                  )}
+                </>
+              )}
+              {error && <p role="alert">{error}</p>}
+              <button className={styles.cta} disabled={busy}>
+                {busy ? "Please wait…" : labels[screen]}
+                <span aria-hidden>→</span>
+              </button>
+              <div className={styles.links}>
+                {screen === "signin" ? (
+                  <>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => go("recover")}
+                    >
+                      Forgot password?
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => go("signup")}
+                    >
+                      Create account
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    {screen === "reset" && (
+                      <button name="resend" formNoValidate disabled={busy}>
+                        Resend code
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => go("signin")}
+                    >
+                      Back to sign in
+                    </button>
+                  </>
+                )}
+              </div>
+            </form>
+          </div>
+        )}
+      </section>
+    </main>
   );
 }

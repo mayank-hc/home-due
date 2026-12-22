@@ -1,0 +1,152 @@
+.dashboard {
+  overflow-wrap: anywhere;
+}
+.dashboard header {
+  background: #113e39;
+  color: #fffbef;
+  padding: 18px 5%;
+}
+.row,
+.member {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand {
+  margin-right: auto;
+  font-size: 25px;
+  letter-spacing: -1px;
+}
+.content,
+.dashboard header .row {
+  max-width: 1080px;
+  margin: auto;
+}
+.content {
+  width: 90%;
+  padding: 22px 0 56px;
+}
+.dashboard nav {
+  justify-content: flex-end;
+  margin-bottom: 20px;
+}
+.dashboard nav select,
+.member strong,
+.member span {
+  margin-right: auto;
+}
+.dashboard button,
+.dashboard input,
+.dashboard select {
+  font: inherit;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #ccd9d2;
+  background: white;
+  color: #113e39;
+  min-height: 46px;
+  max-width: 100%;
+}
+.dashboard button,
+.dashboard label {
+  font-weight: 600;
+}
+.dashboard input {
+  display: block;
+  width: 100%;
+  margin: 6px 0 16px;
+}
+.dashboard button:hover {
+  box-shadow: 0 0 0 2px #cc883b;
+}
+.dashboard .primary {
+  background: #145449;
+  color: white;
+}
+.dashboard section {
+  border-radius: 22px;
+  padding: clamp(20px, 4vw, 44px);
+  background: white;
+  border: 1px solid #e2e5dc;
+  margin-bottom: 18px;
+  min-width: 0;
+}
+.dashboard p {
+  margin: 10px 0 20px;
+}
+.dashboard [role="alert"] {
+  color: #962a18;
+}
+.dashboard [role="status"] {
+  font-weight: 600;
+}
+.dashboard h1 {
+  font:
+    normal clamp(36px, 5vw, 60px)/1.14 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+}
+.dashboard h2 {
+  font-size: 21px;
+}
+.dashboard .hero {
+  background: #113e39 url("/street.svg") no-repeat bottom right;
+  background-size: min(100%, 420px) auto;
+  color: white;
+  padding-bottom: 260px;
+}
+.hero p,
+.hero form {
+  max-width: 410px;
+}
+.hero small {
+  display: inline-block;
+  background: #ffcb83;
+  color: #113e39;
+  padding: 3px 13px;
+  border-radius: 16px;
+  font-weight: bold;
+  margin-bottom: 14px;
+}
+.hero button {
+  background: #ffcb83;
+  border: none;
+}
+.hero h2 {
+  margin-top: 36px;
+  color: #ffcb83;
+}
+.member {
+  padding: 16px 0;
+  border-bottom: 1px solid #e2e5dc;
+}
+.member + h2,
+.dashboard form + h2 {
+  margin-top: 26px;
+}
+@media (min-width: 850px) {
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .content > .hero {
+    padding-bottom: 60px;
+    background-size: 42% auto;
+  }
+}
+@media (max-width: 600px) {
+  .dashboard header span {
+    order: 3;
+    width: 100%;
+    font-size: 14px;
+  }
+  .dashboard .hero {
+    padding-bottom: 52vw;
+  }
+  .member strong {
+    width: 100%;
+  }
+}
