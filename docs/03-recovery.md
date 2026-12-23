@@ -13,6 +13,14 @@ Use a clean checkout with Node 24 and npm. Run `npm ci` and `npx vitest run test
 
 A passing drill covers database behaviour. It does not recover hosted Auth, deliver mail, restore stored image bytes, retrieve real keys from a password manager or prove that a purge worker deleted a file.
 
+## Restore private photo bytes and rows in CI
+
+After pgTAP and before concurrency fixtures, GitHub Actions runs `scripts/test-pilot-restore.mjs` on a disposable hosted runner. It requires an empty set of fixture tables and uses the runner's local Supabase container and loopback Storage API. It never uses the linked database. Keep the runner free of production secrets.
+
+The job creates a synthetic Auth record, household and bill, uploads a private JPEG and stores its metadata. It encrypts a scoped data-only pg_dump and the downloaded bytes separately in memory. It then exercises the deletion functions, checks purge debt, removes the object and confirms it cannot be downloaded. After restoring both, it checks authorized bill access, amount, object path and exact bytes. Finally it replays the deletion and checks the fixture tables are empty. The script acknowledges the synthetic purge directly after removing the file. Production relies on the cleanup worker.
+
+A green run proves the synthetic recovery path in CI. It does not restore a managed Supabase snapshot, test the owner's production key backup or demonstrate recovery of live sessions. Do not run this script against a hosted customer database.
+
 ## Before accepting live pilot data
 
 - Agree on acceptable data loss and downtime with the owner. Record a recovery contact, snapshot frequency and expiry. Keep an owner-controlled encrypted copy outside the project. Test readability before depending on it.
