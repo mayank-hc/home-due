@@ -10,7 +10,8 @@
 - [ ] Require both clean GitHub Actions runs and the preview deployment on the revision being released. Check lint, typecheck, Vitest, production build, phone-sized Chromium, clean Supabase migrations, pgTAP and all three concurrency scripts. Block on any failure.
 - [ ] Reconfirm fresh signup verification, password recovery and a family invitation with authorized test inboxes. Check destination host, expiration, one-time use and removal. Earlier owner checks covered production account recovery and preview invitations. No new live mail was sent in this drill.
 - [ ] Recheck signed-in production insurance reveal and photo upload, refresh, view and removal using fictional data. Those production checks were parked. Test a revoked session, a shared device after logout and the installed app on a phone. Confirm no private lock-screen content or cached private responses.
-- [ ] Resolve deletion and retention gaps below. Rehearse hosted backup recovery with separate keys and object bytes. Confirm owner recovery access before admitting real households.
+- [x] Install the approved lifecycle and retention migrations and rehearse encrypted synthetic data and photo recovery in a separate hosted project.
+- [ ] Verify the owner's access to actual backup keys, confirm the first scheduled runs and test the new deletion screens with disposable accounts before admitting real households.
 - [ ] Check Vercel usage and redacted runtime errors, Resend send limits and failures, Supabase bandwidth and Auth usage. Confirm current headroom before invitations and weekly thereafter. Investigate at 80% of any limit. Pause nonessential traffic before exhaustion and keep paid upgrades disabled.
 - [ ] Obtain owner approval and each participant's consent before the five-household trial. Keep Gemini off. Reassess rollout against observed outcomes.
 
@@ -65,7 +66,17 @@ Anonymous requests on the live domain returned 401 for the home list, policy rev
 
 [Push CI](https://github.com/mayank-hc/home-due/actions/runs/51256480427) and [PR CI](https://github.com/mayank-hc/home-due/actions/runs/51256490061) passed for ea87b1f on 23 Dec 2026. Both used clean hosted runners. The [recovery drill](03-recovery.md) restored encrypted pg_dump data and a private JPEG on the runner's disposable Supabase instance, checked the authorized amount and compared the exact bytes, then replayed deletion. The separate policy recovery drill exercised correct and incorrect test keys. All 68 pgTAP assertions passed, including both cron registrations and actual self-deletion from the synthetic Auth table. Aged fixtures demonstrated threshold handling, incomplete token counts, retry safety and accounting on deletion.
 
-A managed Supabase recovery rehearsal remains outstanding. The shared production project is unsuitable as a restore target. The signed-in photo, insurance, scanner, notification delivery, revocation and device checks remain unconfirmed for production. Preview observations and anonymous requests cannot establish those outcomes.
+### Hosted rehearsal and migration verification · 23 Dec 2026
+
+**Shared database.** The owner explicitly approved the two triggers, permissions and daily jobs in addition to the new functions and table. The two files matched CI. No existing rows were rewritten during installation. A catalog check confirmed six functions, two active triggers, both jobs enabled and RLS on scan_totals. Authenticated execution was granted for both lifecycle functions. Anonymous account deletion was denied. The shared project was never a recovery source or target.
+
+**Hosted synthetic restore passed.** Created an empty, separate Free project named home-due-recovery in Tokyo (ap-northeast-1). Omitted outbound schedules. The original CI archive and its key expired with the runner, so this drill created a fresh AES-GCM encrypted logical export from disposable local fixtures and a separate encrypted JPEG payload. A damaged archive was rejected. The hosted restore recovered ten rows across six tables, comprising three synthetic Auth rows, one home, three memberships, one bill, one occurrence and one attachment. Queries using Owner, Editor and Viewer identities all returned 125050 paise due 25 December 2030. The private Storage bucket contained one object. Its path, SHA-256 and all 26,581 bytes matched the original.
+
+**Lessons.** The first role read failed closed without the domain blocklist seed. Restoring the fixture seed resolved it. A retry after a SQL connection timeout began only after confirming the target was empty. Deletion replay removed the home and attachment and queued the object. The first privileged download immediately after Storage removal still returned bytes. On the successful repeat the next check after five seconds denied download and the object count was zero. Recheck object absence separately from metadata and keep access gated by current membership. This drill used a synthetic logical backup and temporary key. It does not verify a historical customer snapshot, production key retrieval or a live Auth sign-in.
+
+**Teardown.** Supabase confirmed deletion of home-due-recovery. The project list contained only the original healthy, linked Home Due project.
+
+**Outstanding production checks.** The signed-in photo, insurance, scanner, notification delivery, revocation and device checks remain unconfirmed for production. Preview observations and anonymous requests cannot establish those outcomes.
 
 ## Initial findings before remediation
 

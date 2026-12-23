@@ -21,6 +21,10 @@ The job creates a synthetic Auth record, household and bill, uploads a private J
 
 A green run proves the synthetic recovery path in CI. It does not restore a managed Supabase snapshot, test the owner's production key backup or demonstrate recovery of live sessions. Do not run this script against a hosted customer database.
 
+## Hosted rehearsal follow-up
+
+See the [hosted drill results](03-pilot.md). For a new rehearsal, verify an empty target with its own project ID and no live callback jobs. Restore the disposable-domain seed before testing role access. The fixture uses the blocklist sentinel. A real recovery needs the full reviewed list. After a timeout check for committed data before retrying. Check both attachment metadata and private Storage. A privileged read may still return bytes immediately after removal. Retry verification and investigate persistent access. Record the result and verify the project name and ID before authorized teardown.
+
 ## Before accepting live pilot data
 
 - Agree on acceptable data loss and downtime with the owner. Record a recovery contact, snapshot frequency and expiry. Keep an owner-controlled encrypted copy outside the project. Test readability before depending on it.
