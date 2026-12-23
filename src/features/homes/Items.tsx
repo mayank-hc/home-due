@@ -6,11 +6,13 @@ import styles from "./Homes.module.css";
 import { downloadCalendar } from "../../lib/calendar";
 import { dashboard, rupees } from "../../lib/dashboard";
 import { Inbox, type DueDashboard } from "./Inbox";
+import { ScanBill } from "./ScanBill";
+import type { BillDraft } from "../../lib/scan";
 import { Photos } from "./Photos";
 import { Policy, PolicyFields } from "./Policy";
 
 type Dialog =
-  | { change: "create"; id: string }
+  | { change: "create"; id: string; draft?: BillDraft }
   | { change: "edit" | "complete" | "delete"; item: Item };
 const date = (value: string) =>
   new Date(value).toLocaleDateString("en-IN", {
@@ -18,7 +20,7 @@ const date = (value: string) =>
     dateStyle: "medium",
   });
 
-function Fields({ item }: { item?: Item }) {
+function Fields({ item, draft }: { item?: Item; draft?: BillDraft }) {
   const [kind, setKind] = useState<string>(item?.kind ?? "bill");
   const insurance = kind === "insurance";
   const [unit, setUnit] = useState<string>(item?.unit ?? "");
@@ -48,16 +50,18 @@ function Fields({ item }: { item?: Item }) {
           name="title"
           required
           maxLength={100}
-          defaultValue={item?.title}
+          defaultValue={item?.title ?? draft?.biller}
           placeholder="Electricity bill"
         />
       </label>
       <label>
-        Appliance or label (optional)
+        {draft
+          ? "Bill type or label (optional)"
+          : "Appliance or label (optional)"}
         <input
           name="subject"
           maxLength={80}
-          defaultValue={item?.subject ?? ""}
+          defaultValue={item?.subject ?? draft?.type ?? ""}
           placeholder="Kitchen RO"
         />
       </label>
@@ -74,7 +78,7 @@ function Fields({ item }: { item?: Item }) {
             max="9999-12-31"
             name="due"
             required
-            defaultValue={item?.due}
+            defaultValue={item?.due ?? draft?.due}
           />
         </label>
         <label>
@@ -83,7 +87,11 @@ function Fields({ item }: { item?: Item }) {
             name="amount"
             inputMode="decimal"
             placeholder="0.00"
-            defaultValue={item?.amount == null ? "" : String(item.amount / 100)}
+            defaultValue={
+              item?.amount == null
+                ? (draft?.amount ?? "")
+                : String(item.amount / 100)
+            }
           />
         </label>
       </div>
@@ -142,7 +150,10 @@ function ItemDialog({
   const [error, setError] = useState("");
   const { change } = dialog;
   const label = {
-    create: "Add item",
+    create:
+      dialog.change === "create" && dialog.draft
+        ? "Review scanned bill"
+        : "Add item",
     edit: "Edit item",
     complete: "Mark done",
     delete: "Delete item",
@@ -178,7 +189,18 @@ function ItemDialog({
         }}
       >
         {dialog.change === "create" || dialog.change === "edit" ? (
-          <Fields item={dialog.change === "edit" ? dialog.item : undefined} />
+          <>
+            {dialog.change === "create" && dialog.draft && (
+              <p>
+                Check every field before saving. Enter any missing details by
+                hand. The scanned file won’t be attached.
+              </p>
+            )}
+            <Fields
+              draft={dialog.change === "create" ? dialog.draft : undefined}
+              item={dialog.change === "edit" ? dialog.item : undefined}
+            />
+          </>
         ) : dialog.change === "complete" ? (
           <>
             <p>
@@ -235,6 +257,7 @@ export function Items({ home }: { home: { id: string; role: string } }) {
   const [data, setData] = useState<DueDashboard | null>(null);
   const items = data?.items;
   const [error, setError] = useState("");
+  const [scanning, setScanning] = useState(false);
   const [dialog, open] = useState<Dialog | null>(null);
   const [revision, reload] = useState(0);
   const [day, setDay] = useState(todayIST);
@@ -323,6 +346,9 @@ export function Items({ home }: { home: { id: string; role: string } }) {
       )}
       <div className={styles.row}>
         <h2>Due dates</h2>
+        {canWrite && (
+          <button onClick={() => setScanning(true)}>Scan bill</button>
+        )}
         {canWrite && (
           <button
             className={styles.primary}
@@ -443,6 +469,16 @@ export function Items({ home }: { home: { id: string; role: string } }) {
               </div>
             ),
         )
+      )}
+      {scanning && canWrite && (
+        <ScanBill
+          home={home.id}
+          close={() => setScanning(false)}
+          review={(draft) => {
+            setScanning(false);
+            open({ change: "create", id: crypto.randomUUID(), draft });
+          }}
+        />
       )}
       {dialog && canWrite && (
         <ItemDialog dialog={dialog} save={save} close={() => open(null)} />

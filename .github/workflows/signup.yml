@@ -25,3 +25,4 @@ jobs:
       - run: npx supabase test db
       - run: bash scripts/test-invite-race.sh
       - run: bash scripts/test-item-race.sh
+      - run: bash scripts/test-scan-race.sh

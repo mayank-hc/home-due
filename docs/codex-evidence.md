@@ -150,3 +150,13 @@ The production preview submitted a real signup with a generated password. Supaba
 **Hosted verification.** Both CI runs and the Vercel deployment passed on b1229f0. I applied the tested migrations together and verified a private 2,000,000-byte bucket, the restrictive Storage policy and the active ten-minute cleanup schedule. Supabase and Vercel confirmed separate server credentials scoped to Production and the trusted W1.8 preview branch. Upload and removal with a real signed-in account remain for preview testing. The cleanup route will be live on the production domain after merge.
 
 **Production alerts.** The scheduled push check succeeded. An authenticated empty-queue request from Supabase to the production worker returned HTTP 204 without timing out. Ticket RLS remained enabled. There were zero production devices at the check, so the owner must opt in on the live domain separately from preview. No notification was sent.
+
+## Stage 3 · W1.9 · Local bill scanning (#9)
+
+**Model and reasoning.** Codex based on GPT-6. The exact reasoning effort setting was unavailable. I focused on document privacy, safe draft review and simultaneous requests against shared limits.
+
+**Release.** The owner confirmed W1.8 preview uploads, viewing, role restrictions, file checks, metadata removal and deletion. Before merging I checked the shared database and found zero attachment records, stored home photos or pending purges. I deleted zero files. After green checks I marked #18 ready, merged and updated main to 35b8f95. Production served the controls and refused an anonymous upload with HTTP 401. The owner parked the signed-in production test.
+
+**Work and decisions.** Added [browser OCR and editable drafts](03-bill-scanning.md) for Owners and Editors. No original file leaves the device. Updated issue #9 to reflect the Gemini decision. The owner parked live Gemini and approved worker tokens only when enabled. No new credentials or provider calls. The optional server path validates reviewed numeric lines, charges once per dispatch across homes, enforces ten per IST month and records usage under a zero paid budget. The owner authorized the additive quota migration only after CI passes. Merge requires confirmation.
+
+**Checks.** Local lint, typecheck, 17 Vitest tests, six Playwright tests and the production build passed. Chromium read a fictional PNG and PDF as INR 1,250.50 due 25 December 2030 without a scan API call. Fake provider coverage includes invalid data, rate limits and failures. Clean Supabase tests and parallel contention checks run in CI because local Docker is unavailable. Live provider behaviour remains untested.

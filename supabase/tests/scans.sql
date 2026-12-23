@@ -1,0 +1,10 @@
+begin;
+select plan(6);
+select is(homedue_private.scan_month('2028-02-29 18:29:59+00'),date '2028-02-01','Before IST midnight');
+select is(homedue_private.scan_month('2028-02-29 18:30+00'),date '2028-03-01','First of March IST');
+select ok(not has_function_privilege('anon','public.bill_scan(uuid,text,uuid,text,jsonb)','execute'),'No anonymous use');
+select ok(not has_table_privilege('authenticated','homedue_private.scan_months','update'),'No quota edits');
+select ok(not has_table_privilege('authenticated','homedue_private.scan_events','select'),'No event access');
+select is((select count(*)::int from homedue_private.scan_workers),0,'No cloud configuration seeded');
+select * from finish();
+rollback;
