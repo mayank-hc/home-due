@@ -83,6 +83,17 @@ test("manual household dates across roles with real routes and embedded Postgres
             );
           case "/rest/v1/rpc/photo_cleanup":
             return send(await value("photo_cleanup($1)", [body.p_done]));
+          case "/rest/v1/rpc/home_lifecycle":
+            await value("home_lifecycle($1,$2,$3,$4)", [
+              body.p_home,
+              body.p_action,
+              body.p_confirm,
+              body.p_target,
+            ]);
+            return send(null, 204);
+          case "/rest/v1/rpc/erase_my_account":
+            await value("erase_my_account($1)", [body.p_confirm]);
+            return send(null, 204);
           case "/rest/v1/rpc/home_list":
             return send(await value("home_list()"));
           case "/rest/v1/rpc/due_dashboard":
@@ -320,6 +331,38 @@ test("manual household dates across roles with real routes and embedded Postgres
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
+    const settings = page.getByText("Home and account settings", {
+      exact: true,
+    });
+    await settings.click();
+    await expect(button("Delete home")).toHaveCount(0);
+    await button("Sign out").click();
+    await login(1);
+    await settings.click();
+    await button("Delete account").click();
+    await expect(
+      page.getByText(/Transfer ownership or delete each home/),
+    ).toBeVisible();
+    await button("Cancel").click();
+    await button("Transfer ownership").click();
+    await page.getByLabel("New Owner").selectOption(id(2));
+    await field("Confirm home name").fill("Pune");
+    await button("Confirm transfer").click();
+    await expect(page.getByText(/Ownership transferred/)).toBeVisible();
+    await button("Sign out").click();
+    await login(2);
+    await settings.click();
+    await button("Delete home").click();
+    await field("Confirm home name").fill("Other");
+    await expect(button("Permanently delete home")).toBeDisabled();
+    await field("Confirm home name").fill("Pune");
+    await button("Permanently delete home").click();
+    await expect(button("Create home")).toBeVisible();
+    await settings.click();
+    await button("Delete account").click();
+    await field("Confirm email").fill("member2@example.com");
+    await button("Permanently delete account").click();
+    await expect(button("Sign in")).toBeVisible();
   } finally {
     server.closeAllConnections();
     server.close();

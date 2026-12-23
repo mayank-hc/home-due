@@ -1,0 +1,18 @@
+begin;
+select plan(9);
+select is((select count(*)::int from cron.job where jobname in ('homedue-expire-invites','homedue-scan-totals') and active),2,'Both daily jobs enabled');
+select ok(not has_function_privilege('anon','public.erase_my_account(text)','execute'),'No anonymous deletion');
+select ok(not has_function_privilege('anon','public.home_lifecycle(uuid,text,text,uuid)','execute'),'No anonymous transfer');
+select ok(not has_function_privilege('authenticated','homedue_private.expire_invitations()','execute'),'No member cleanup');
+select ok(not has_table_privilege('authenticated','homedue_private.scan_totals','select'),'Totals private');
+insert into auth.users(id,email,email_confirmed_at) values ('11000000-0000-4000-8000-000000000011','pilot@example.com',now());
+set local request.jwt.claim.sub='11000000-0000-4000-8000-000000000011';
+set local role authenticated;
+do $$begin perform set_config('test.pilot_home',public.create_home('Test')::text,true);end$$;
+select throws_ok($$select public.erase_my_account('pilot@example.com')$$,'P0001','owns_home','Owner must hand over first');
+select lives_ok($$select public.home_lifecycle(current_setting('test.pilot_home')::uuid,'deleteHome','Test')$$,'Confirmed deletion');
+select lives_ok($$select public.erase_my_account('pilot@example.com')$$,'Verified self deletion');
+reset role;
+select is((select count(*)::int from auth.users where id='11000000-0000-4000-8000-000000000011'),0,'Auth row removed');
+select * from finish();
+rollback;

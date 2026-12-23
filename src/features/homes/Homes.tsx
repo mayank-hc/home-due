@@ -8,6 +8,7 @@ import {
 } from "react";
 import styles from "./Homes.module.css";
 import { request, message } from "./request";
+import { Lifecycle } from "./Lifecycle";
 import { Items } from "./Items";
 
 type Role = "Owner" | "Editor" | "Viewer";
@@ -19,6 +20,14 @@ type Home = {
   pending: { id: string; hint: string; role: Role; expires: string }[];
 };
 type RequestData = Record<string, string>;
+function leaveDeletedAccount() {
+  try {
+    localStorage.setItem("homedue-session-change", String(Date.now()));
+  } catch {
+    /* Storage may be disabled. */
+  }
+  window.location.replace("/");
+}
 export function Homes({
   email,
   signOut,
@@ -82,6 +91,11 @@ export function Homes({
     setError("");
     try {
       const id = await request(body);
+      if (body.action === "eraseAccount") return leaveDeletedAccount();
+      if (body.action === "deleteHome") {
+        select("");
+        setCreating(false);
+      }
       if (body.action === "accept") dismiss();
       if (body.action === "create" || body.action === "accept") {
         select(id);
@@ -331,6 +345,16 @@ export function Homes({
               </section>
             </div>
           )
+        )}
+        {homes && !token && !creating && (
+          <Lifecycle
+            key={(home?.id ?? "") + home?.role}
+            home={home}
+            owned={homes.filter((h) => h.role === "Owner").map((h) => h.name)}
+            email={email}
+            busy={busy}
+            save={save}
+          />
         )}
       </div>
     </main>

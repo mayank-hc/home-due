@@ -13,6 +13,8 @@ import { insuranceValues, revealPolicy } from "../../../server/insurance";
 
 const messages = new Map(
   Object.entries({
+    confirmation_failed: "Enter the confirmation exactly as shown.",
+    owns_home: "Transfer ownership or delete each home you own first.",
     attached_photo:
       "Ask the Owner to remove photos before changing this category.",
     protected_policy: "An item with a saved policy must stay in Insurance.",
@@ -84,6 +86,45 @@ export async function POST(request: NextRequest) {
     const invalid = () => reply(400, "Check your details and try again.");
     let result;
     switch (action) {
+      case "eraseAccount":
+        if (
+          typeof email !== "string" ||
+          !user.email ||
+          email.toLowerCase() !== user.email.toLowerCase()
+        )
+          return invalid();
+        result = await db.rpc("erase_my_account", { p_confirm: email });
+        if (!result.error)
+          await db.auth.signOut({ scope: "local" }).catch(() => {});
+        break;
+      case "deleteHome":
+      case "transfer":
+        if (
+          !uuid(home) ||
+          typeof name !== "string" ||
+          !name ||
+          name.length > 60 ||
+          (action === "transfer" && !uuid(target))
+        )
+          return invalid();
+        result = await db.rpc("home_lifecycle", {
+          p_home: home,
+          p_action: action,
+          p_confirm: name,
+          p_target: action === "transfer" ? target : null,
+        });
+        if (
+          !result.error &&
+          action === "deleteHome" &&
+          process.env.PHOTO_STORAGE_KEY
+        ) {
+          try {
+            await cleanup(photoServer());
+          } catch {
+            /* The durable purge queue retries independently. */
+          }
+        }
+        break;
       case "pushKey":
         return reply(200, "", pushPublicKey());
       case "pushFlush":
