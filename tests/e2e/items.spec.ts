@@ -6,7 +6,7 @@ import { todayIST } from "../../src/lib/items";
 test("manual household dates across roles with real routes and embedded Postgres", async ({
   page,
 }) => {
-  test.setTimeout(120000);
+  test.setTimeout(210000);
   page.setDefaultTimeout(10000);
   const { db, value, id, actor } = await itemDatabase();
   // Auth, Storage and PostgREST transport are simulated. Run each RPC under its caller's identity.
@@ -142,6 +142,46 @@ test("manual household dates across roles with real routes and embedded Postgres
   try {
     await page.goto("/");
     await login(2);
+    // Render a fictional invoice as both a raster and a PDF. Run real local
+    // workers and fail if the scanner posts data when both fields are found.
+    const sample = await page.context().newPage();
+    await sample.setViewportSize({ width: 1050, height: 410 });
+    await sample.setContent(
+      '<body style="padding:35px;font:42px/1.8 Arial;background:white;color:black">Electricity Bill<br>Biller: Example Power<br>Amount Due: 1250.50<br>Due Date: 25/12/2030</body>',
+    );
+    const fixtures = [
+      {
+        name: "bill.png",
+        mimeType: "image/png",
+        buffer: await sample.screenshot(),
+      },
+      {
+        name: "bill.pdf",
+        mimeType: "application/pdf",
+        buffer: await sample.pdf({ width: "1050px", height: "410px" }),
+      },
+    ];
+    await sample.close();
+    const sent: string[] = [];
+    page.on("request", (r) => {
+      if (
+        r.url().includes("/api/scan") ||
+        r.url().includes("generativelanguage.googleapis.com")
+      )
+        sent.push(r.url());
+    });
+    for (const fixture of fixtures) {
+      await button("Scan bill").click();
+      await field("Choose bill or receipt").setInputFiles(fixture);
+      await expect(button("Review and edit")).toBeVisible({ timeout: 45000 });
+      await button("Review and edit").click();
+      await expect(field("Due date")).toHaveValue("2030-12-25");
+      await expect(field("Amount (₹, optional)")).toHaveValue("1250.50");
+      await field("Title").fill("Corrected bill");
+      await button("Cancel").click();
+      await expect(page.getByRole("article")).toHaveCount(0);
+    }
+    expect(sent).toEqual([]);
     for (let i = 0; i < 11; i++) {
       await button("Add item").click();
       await page
@@ -215,7 +255,7 @@ test("manual household dates across roles with real routes and embedded Postgres
     await expect(policy).toContainText("Fictional family");
     await policy.getByText("Hide details").click();
     await expect(policy).not.toContainText("DEMO-3");
-    for (const name of ["Edit", "Mark done", "Add item", "Delete"])
+    for (const name of ["Edit", "Mark done", "Add item", "Delete", "Scan bill"])
       await expect(button(name)).toHaveCount(0);
     await button("Sign out").click();
     await login(1);

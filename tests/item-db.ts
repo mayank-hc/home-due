@@ -34,6 +34,7 @@ create function auth.uid() returns uuid language sql as $$select current_setting
   await db.exec(read("202612230002_rollover"));
   await db.exec(read("202612240001_push"));
   await db.exec(read("202612250001_attachments"));
+  await db.exec(read("202612260001_scans"));
   await actor(1);
   const home = await value("create_home('Pune')");
   for (const n of [2, 3]) {

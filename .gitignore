@@ -16,3 +16,4 @@ next-env.d.ts
 .local/
 supabase/seed.sql
 supabase/domains.csv
+/public/ocr/

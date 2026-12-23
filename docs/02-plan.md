@@ -53,9 +53,10 @@ Use UUID keys unless indicated, creation timestamps and update timestamps for mu
 | notifications | id, home_id, occurrence_id, user_id, due_snapshot, offset_days, deliver_at, read_at. Delete obsolete entries on rescheduling or completion. Unique recipient, occurrence, due snapshot and offset. |
 | push_subscriptions | id, user_id, endpoint_hash unique, encrypted_endpoint_and_keys, revoked_at. One registration per browser profile. |
 | push_deliveries | (notification_id, subscription_id), state, attempts, lease_until, retry_at, last_error_code. Match recipient and device owner. |
-| scan_months | (user_id, month_ist), held, used. Nonnegative counts with held + used at most 10. Shared across homes. |
-| ai_months | month_ist (key), cap, reserved, spent. One global budget per month. Missing configuration disables calls. |
-| scan_events | id, user_id, home_id, month_ist, request_key, state, model, price_version, max_cost, input_tokens, cached_tokens, output_tokens, cost, provider_request_id, started_at, settled_at. Unique user and request key. No bill contents. |
+| scan_months | (user_id, month_ist), used. At most ten dispatches across homes. |
+| ai_months | month_ist, used, cap, spent. Shared pilot counter with zero monetary cap. |
+| scan_workers | environment, token_hash, free_limit. No entries at installation. |
+| scan_events | (user_id, request_key), home_id, month_ist, environment, state, model, price_version, cost, input_tokens, cached_tokens, output_tokens, started_at, settled_at. No bill contents. |
 
 Managed Auth and Storage internals stay provider-owned. Dashboard totals, upcoming items and overdue lists are queries under caller permissions. Do not duplicate balances or insurance premiums.
 
@@ -88,9 +89,9 @@ Enable [row level security](https://supabase.com/docs/guides/database/postgres/r
 ## Bill scanning and free-tier limits
 
 1. Only Owners and Editors may scan bills or receipts. Render PDFs locally page by page and run Tesseract.js on images first. If both amount and due date are found, stop locally even if other fields are missing. Local OCR and manual entry are unlimited.
-2. If either field is missing, offer Gemini only for a confirmed bill or receipt. Never forward ID documents, policies, warranty photos or ambiguous files. [Google's free service terms](https://ai.google.dev/gemini-api/terms) prohibit personal, confidential or sensitive inputs. Require safe cropped or irreversibly redacted content, remove metadata and hidden PDF layers, preview and obtain consent. Recheck type and privacy server-side. If uncertain, use manual entry. Never upload a full unreviewed household bill.
+2. If either field is missing, offer Gemini only for a confirmed bill or receipt. Never forward ID documents, policies, warranty photos or ambiguous files. [Google's free service terms](https://ai.google.dev/gemini-api/terms) prohibit personal, confidential or sensitive inputs. W1.9 keeps files local. Only reconstructed unresolved amount or date lines can be reviewed, approved and revalidated server-side. Otherwise use manual entry. Gemini is parked.
 3. Only a server route holding GEMINI_API_KEY in its environment may call gemini-3.8-flash. Enforce input and token limits. Treat document text as untrusted. Require JSON with amount (INR decimal string), due_date (YYYY-MM-DD), biller and bill_type (strings). Allow null for unknowns. Validate, convert to paise and require review before saving. Never infer a receipt's due date from its purchase date.
-4. Lock the user's monthly counter in Postgres, verify membership, enforce unique request keys and reserve only if used + held is below ten across all homes. At dispatch convert held to used once. Every sent request counts including errors, timeouts and 429s. Release only known unsent reservations. No automatic retries. Recheck month at dispatch. Reset by month key at midnight Asia/Kolkata on the first.
+4. Verify membership and charge both counters once under a transaction lock immediately before dispatch. Reject reused request keys. Every sent request counts including errors, timeouts and 429s. A crash between debit and network send can consume one slot. No automatic retries. Recheck month at dispatch. Reset by month key at midnight Asia/Kolkata on the first.
 5. Use a dedicated free project without billing. No paid fallback. Disable cloud calls if free status is uncertain. Record token counts from usage metadata, zero cost on free calls and null for unavailable usage. Retain no payloads. On rate limits preserve the draft, honour Retry-After and show “Try again later or enter it by hand.”
 
 ## Dates, totals and reminders
@@ -141,7 +142,7 @@ Work in order. A milestone closes only when its working result and checks are re
 
 ## Release boundary
 
-[W1.7](03-push-calendar.md) is live with device opt-in. Approval extends through [W1.8](03-attachments.md) on a separate branch. Wait for explicit confirmation before merging it or starting later milestones. Owner-only deletion, separate scheduled and paid totals, reminder timings, renewal anchors and photo restrictions above are confirmed.
+[W1.8](03-attachments.md) is live. Approval extends through [W1.9](03-bill-scanning.md) on a separate branch. Wait for explicit confirmation before merging it or starting later milestones. Owner-only deletion, separate scheduled and paid totals, reminder timings, renewal anchors and photo restrictions above are confirmed.
 
 W1.8 uses a private bucket, authorized server downloads and separate Supabase server credentials for the trusted preview branch and Production. Photo storage stops at 800 MB across homes. Pending and unpurged bytes count toward the limits. Only bill and service receipts and warranty photos are eligible.
 
