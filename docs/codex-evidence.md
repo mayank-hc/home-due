@@ -188,3 +188,11 @@ The production preview submitted a real signup with a generated password. Supaba
 **Owner approval and outcome.** The owner confirmed the Free organization and explicitly included triggers, grants and schedules. Applied only the two CI-tested additive SQL files to the shared database. Verified new objects, RLS, role grants and active jobs. The preview is ready for disposable aliases. Signed-in production checks remain with the owner.
 
 **Drill.** The CI archive was ephemeral. Created a fresh encrypted synthetic backup and restored it into home-due-recovery in Tokyo. The [pilot record](03-pilot.md) covers the missing blocklist seed, transient SQL timeout, role checks, private JPEG equality and delayed removal verification. Supabase confirmed temporary project deletion and the original project remained linked and healthy. No live records were used for the rehearsal. No merge authorized.
+
+## Stage 4 · Wave 1 testing
+
+**Model and reasoning.** Codex based on GPT-6. This session did not expose a selectable or verifiable reasoning-effort setting. I used a lighter, checklist-driven approach to repeat suites and collect timings because those steps are deterministic. I used deeper review for severity, privacy races, job timing and fixes because recorded successes alone could hide missing coverage. These are workflow choices. No model-setting change is claimed.
+
+**Owner direction.** Test Wave 1 only. The owner confirmed the W1.10 preview transfer and deletion paths, signed-in production photo upload, bill recognition and alerts. Keep all live household records unchanged. No new keys, accounts or Wave 2 work. Wait for confirmation before merging.
+
+**Results.** See [Stage 4 test plan and results](04-test.md). Reran clean CI on main with 68 pgTAP checks plus the restore and race scripts. Local lint, typecheck, 21 Vitest tests, production build and six baseline browser tests passed. Reproduced #21 and #23 against the live client with synthetic data. Both new tests failed on the baseline and passed after the fixes. All eight Playwright tests passed on the branch. Logged low-severity #22 without a performance change. Checked aggregate cron and quota data, anonymous cache and privacy behavior, mobile Lighthouse, axe and Windows key-backup usability. Identified unobserved early slots and first-run checks separately from failures.
