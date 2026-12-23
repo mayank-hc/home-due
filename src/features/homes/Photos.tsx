@@ -15,19 +15,28 @@ export function Photos({
   const [busy, setBusy] = useState(false);
   const [view, setView] = useState<Blob | null>(null);
   const image = useRef<HTMLImageElement>(null);
+  const visibility = useRef(0);
   const label = item.kind === "warranty" ? "Warranty photos" : "Receipt photos";
+  useEffect(() => {
+    // Invalidate a pending download even if focus returns before it finishes.
+    const hide = () => {
+      visibility.current++;
+      setView(null);
+    };
+    window.addEventListener("blur", hide);
+    document.addEventListener("visibilitychange", hide);
+    return () => {
+      window.removeEventListener("blur", hide);
+      document.removeEventListener("visibilitychange", hide);
+    };
+  }, []);
   useEffect(() => {
     if (!view || !image.current) return;
     const url = URL.createObjectURL(view);
     image.current.src = url;
-    const hide = () => setView(null);
-    window.addEventListener("blur", hide);
-    document.addEventListener("visibilitychange", hide);
-    const timeout = setTimeout(hide, 60000);
+    const timeout = setTimeout(() => setView(null), 60000);
     return () => {
       clearTimeout(timeout);
-      window.removeEventListener("blur", hide);
-      document.removeEventListener("visibilitychange", hide);
       URL.revokeObjectURL(url);
     };
   }, [view]);
@@ -55,8 +64,11 @@ export function Photos({
     setNotice("");
     setView(null);
     try {
-      if (action === "open") setView(await api("open", id));
-      else {
+      if (action === "open") {
+        const start = visibility.current;
+        const photo = await api("open", id);
+        if (start === visibility.current && !document.hidden) setView(photo);
+      } else {
         if (action !== "list") await api(action, id, file);
         setFiles(await api("list"));
         if (action !== "list")
