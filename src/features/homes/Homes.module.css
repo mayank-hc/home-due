@@ -343,3 +343,35 @@
 .photos .row {
   margin: 10px 0;
 }
+
+.settings {
+  margin-top: 24px;
+  background: white;
+  border: 1px solid #dce5dd;
+  border-radius: 16px;
+  padding: 18px;
+}
+.settings summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.settings form {
+  margin-top: 16px;
+  max-width: 36rem;
+}
+.settings select {
+  width: 100%;
+  margin: 8px 0;
+}
+.settings button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.settings .destructive {
+  background: #982d21;
+  color: white;
+}
+.settings p {
+  margin: 12px 0;
+  line-height: 1.5;
+}

@@ -23,6 +23,7 @@ jobs:
       - run: npm run test:e2e
       - run: npx supabase start
       - run: npx supabase test db
+      - run: node scripts/test-pilot-restore.mjs
       - run: bash scripts/test-invite-race.sh
       - run: bash scripts/test-item-race.sh
       - run: bash scripts/test-scan-race.sh

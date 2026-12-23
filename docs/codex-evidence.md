@@ -162,3 +162,29 @@ The production preview submitted a real signup with a generated password. Supaba
 **Checks.** Local lint, typecheck, 17 Vitest tests, six Playwright tests and the production build passed. Chromium read a fictional PNG and PDF as INR 1,250.50 due 25 December 2030 without a scan API call. Fake provider coverage includes invalid data, rate limits and failures. Clean Supabase tests and parallel contention checks run in CI because local Docker is unavailable. Live provider behaviour remains untested.
 
 **Hosted verification.** Both GitHub checks and the Vercel preview passed at 737e3f0. The owner requested an additive-only review before applying the quota migration. I linked the CLI to Home Due and verified the prerequisites and absence of name collisions. The hosted project had no CLI migration history, so I executed only 202612260001_scans.sql in its transaction. This does not register migration history. Reconcile history before a future bulk push. The migration created four private tables and two functions with permissions confined to new objects. No existing household rows changed. A read-only administrator transaction confirmed RLS on all four tables, no direct client access, anonymous RPC denial, authenticated RPC permission, the midnight IST month boundary and zero workers or scan events. Gemini remains off. PR #19 remains a draft.
+
+## Stage 3 · W1.10 · Validate the household pilot (#10)
+
+**Model and reasoning.** Codex based on GPT-6. The reasoning effort setting was unavailable. I focused on separating observed production health from simulated user journeys and testing destructive operations in memory.
+
+**Release.** The owner verified W1.9 PNG and PDF recognition, editing, persistence and Viewer restrictions in preview. I marked #19 ready, verified both clean CI runs and Vercel on be2a884, merged and fast-forwarded main to 26ba9c1. In isolated Chromium, the live domain served the real scanner and workers. With the account and household responses simulated, both fictional files yielded INR 1,250.50 due 25 Dec 2030 without a scan request. This check did not save live data. Signed-in confirmation was requested separately.
+
+**Pilot work.** Added the [release checklist and Stage 1 report](03-pilot.md) and [recovery instructions](03-recovery.md). Reviewed aggregate production logs and quotas in read-only transactions. No retained job failures or overdue purges were observed. No live data, keys or accounts were changed. The owner deferred all five household observations. Gemini stays off.
+
+**Verification and gaps.** Local lint, typecheck, 19 Vitest tests, production build and six Chromium tests passed. The two new drills restored an encrypted synthetic database, refused a damaged archive and wrong policy key, replayed a Viewer deletion and verified administrative home deletion with an isolated second home and purge queue. Foreign keys block deletion of a referenced creator. The app lacks a self-service home deletion path. See the report for retention, hosted recovery, provider dashboards and fresh mail checks still open. Use the PR checks for clean checkout, Chromium, build, pgTAP and concurrency results. Local Docker was unavailable. Hold wider rollout. Do not merge or start Wave 2 without owner approval.
+
+### W1.10 follow-up · Deletion and retention on draft #20
+
+**Model and reasoning.** Codex based on GPT-6. No exact reasoning effort setting was visible. I prioritized atomic ownership changes, keeping unrelated shared records intact, recovery of private bytes and distinguishing live evidence from simulated checks.
+
+**Owner decisions and work.** The owner reported preview entry under a minute, synchronized Editor changes, Viewer restrictions and inbox and calendar use with alerts off. The owner requested corrections before merge. Added typed handover and deletion flows with database enforcement, former-owner demotion, invitation revocation, shared record reassignment, purge retries, private usage totals and two daily retention schedules. The migrations add objects without rewriting existing records at installation. See the [pilot report](03-pilot.md) for the timing and browser steps.
+
+**Verification.** Local lint, typecheck, 21 Vitest tests, production build and six Chromium tests passed. Both clean GitHub runs and Vercel passed on ea87b1f. CI reported 68 pgTAP checks, the concurrency scripts and a successful encrypted synthetic data and photo restore with deletion replay. Production anonymous access and cache checks passed. The live service worker matched the reviewed generic notification code. Browser controls could not access an authenticated session. No production customer content was used in recovery. The isolated managed restore, signed-in results and shared migration approval remain outstanding. No merge authorized.
+
+### W1.10 follow-up · Shared migrations and hosted recovery
+
+**Model and reasoning.** Codex based on GPT-6. The exact effort setting was unavailable. The priority was isolating recovery from the live project, confirming installation scope and verifying data integrity independently of deployment status.
+
+**Owner approval and outcome.** The owner confirmed the Free organization and explicitly included triggers, grants and schedules. Applied only the two CI-tested additive SQL files to the shared database. Verified new objects, RLS, role grants and active jobs. The preview is ready for disposable aliases. Signed-in production checks remain with the owner.
+
+**Drill.** The CI archive was ephemeral. Created a fresh encrypted synthetic backup and restored it into home-due-recovery in Tokyo. The [pilot record](03-pilot.md) covers the missing blocklist seed, transient SQL timeout, role checks, private JPEG equality and delayed removal verification. Supabase confirmed temporary project deletion and the original project remained linked and healthy. No live records were used for the rehearsal. No merge authorized.

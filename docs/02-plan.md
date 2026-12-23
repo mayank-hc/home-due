@@ -142,7 +142,9 @@ Work in order. A milestone closes only when its working result and checks are re
 
 ## Release boundary
 
-[W1.8](03-attachments.md) is live. Approval extends through [W1.9](03-bill-scanning.md) on a separate branch. Wait for explicit confirmation before merging it or starting later milestones. Owner-only deletion, separate scheduled and paid totals, reminder timings, renewal anchors and photo restrictions above are confirmed.
+[W1.9](03-bill-scanning.md) is live with Gemini disabled. Approval extends through [W1.10](03-pilot.md) on a separate branch. Wait for explicit confirmation before merging it or starting later milestones. Five household observations are deferred. Keep wider rollout on hold pending the [release checks](03-pilot.md) and [recovery rehearsal](03-recovery.md). Owner-only deletion, separate scheduled and paid totals, reminder timings, renewal anchors and photo restrictions above are confirmed.
+
+W1.10 adds an explicit ownership handover to an existing member. The former Owner becomes an Editor and pending invitations are revoked. Require the exact home name for handover or home deletion. Require the signed-in email for account deletion and resolve ownership of every home first. Shared items and photos stay under the current Owner. Keep the private scan totals without user identifiers and run daily invitation expiry and scan aggregation as described in the [pilot report](03-pilot.md).
 
 W1.8 uses a private bucket, authorized server downloads and separate Supabase server credentials for the trusted preview branch and Production. Photo storage stops at 800 MB across homes. Pending and unpurged bytes count toward the limits. Only bill and service receipts and warranty photos are eligible.
 
