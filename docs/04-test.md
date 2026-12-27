@@ -84,6 +84,17 @@ The owner verified both photo fixes and keyboard focus on preview and confirmed 
 - From 06:44:54 to 06:45:27 UTC, Supabase returned three invalid-login Auth entries, three gateway token requests and two Postgres entries. No email addresses or markers appeared. Storage and PostgREST returned zero entries.
 - These checks cover handled sign-in failures. Markers simulated the other data types. Authenticated policy, billing and Storage errors and unhandled exceptions were outside this sample. No real account, photo or policy was used. No leak or corrective code change was identified.
 
+### Signed-in preview failures · 27 December 2026
+
+**Partial coverage.** The owner signed into the protected PR #24 preview with a disposable account. In a new, isolated one-member test home, submit a fictional insurance policy and open Receipt photos for a fictional bill. The shared database contains real homes, so never select an existing household for this check.
+
+| Request (IST) | Result | Scope |
+| --- | --- | --- |
+| 12:55:27 POST /api/homes | 503, insurance encryption unavailable | Supabase Auth user lookup occurred. No policy was saved. The failure preceded the insurance write. |
+| 12:55:59 POST /api/photos | 503, photo storage unavailable | The browser was signed in. The route checked storage configuration before checking the user or contacting Storage. No photo path was generated. |
+
+Neither Vercel request detail contained an email, policy number, test amount or photo object path. Both invocations reported no runtime messages. From 07:25:23 to 07:26:05 UTC the linked Supabase logs contained four Auth, seven gateway and two Postgres events, zero Storage and zero PostgREST entries. No test markers, email addresses or photo paths matched. No insurance or photo RPC or Storage request appeared. This verifies the configuration failures only. A failed object request still needs a storage-enabled preview.
+
 ### Mobile lab results
 
 Lighthouse 13.9.1 on production scored 85 then 92 for performance, 100 for accessibility, best practices and SEO in both runs. FCP was 1.0 / 0.9 s, LCP 1.1 / 1.6 s, blocking time 570 / 340 ms and CLS zero. Both runs warned of a slower-than-expected host CPU. This is mobile simulation.
