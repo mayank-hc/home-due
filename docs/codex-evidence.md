@@ -204,3 +204,11 @@ Codex based on GPT-6. Effort setting unavailable. Used routine checks for CI and
 Pushed the saved #25 focus fix and Enter/Escape regression to [draft PR #24](https://github.com/mayank-hc/home-due/pull/24). Both [push](https://github.com/mayank-hc/home-due/actions/runs/52067512543) and [PR](https://github.com/mayank-hc/home-due/actions/runs/52067516350) CI passed on 29f75e2 with 21 unit, eight browser and 68 database checks plus restoration and concurrency tests. Vercel deployed the preview.
 
 The protected HomeDue sign-in page passed automated axe checks. Lighthouse flagged extensions and slow mobile timings, so retain low issue #22 for physical-device testing. Verified 1,587 scheduled successes across a complete day. Vercel, Supabase and Resend were below 80% of measured limits. See [measurements](04-test.md) and [remaining rollout checks](03-pilot.md), including independent key custody, runtime redaction, phone and family trials. No new keys, accounts, live writes or Wave 2 work.
+
+### Stage 4 · Release and error checks · 27 December 2026
+
+Codex based on GPT-6. The effort setting was unavailable. Used routine verification for CI and the deployment, then closer review to distinguish correlated provider events from an empty log view.
+
+The owner confirmed all three preview fixes, independent password-manager custody of the production encryption key and recovery details, and approval to merge #24. Marked it ready, verified both workflows and Vercel, merged the tested head and fast-forwarded main to 757eb3e. Main CI passed. Replayed both photo regressions and keyboard dismissal against production assets using synthetic responses and blocking live API calls.
+
+Matched three failed preview sign-ins to Vercel request details and Supabase Auth and gateway events. No email or fictional policy, amount or photo-path markers appeared. The [test record](04-test.md) explains the sampled routes and limits. No redaction defect was reproduced, so no app fix was required. No live household writes. Keep [#22](https://github.com/mayank-hc/home-due/issues/22) open for Android and await the three-day family notes. Stage 5 and Wave 2 remain on hold.

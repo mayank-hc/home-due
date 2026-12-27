@@ -72,6 +72,18 @@ The owner previously confirmed live upload, scanning and device alerts. Fresh an
 
 Three existing Windows-protected backups were readable by the current Windows user. The production insurance key and both push encryption keys passed in-memory authenticated encryption round trips on synthetic bytes. Push fields passed format checks. No values were printed, stored in reports or sent to a provider. This establishes local usability only. Independent custody and matching the active deployed keys require separate evidence.
 
+### Release and runtime privacy follow-up · 27 December 2026
+
+The owner verified both photo fixes and keyboard focus on preview and confirmed saving the production encryption key and recovery details in a password manager. This establishes independent custody by owner report. No secret was requested or retrieved. Matching a restored key to deployed ciphertext remains untested.
+
+[PR #24](https://github.com/mayank-hc/home-due/pull/24) merged as 757eb3e after both checks passed. [Main CI](https://github.com/mayank-hc/home-due/actions/runs/52070093158) and the [production deployment](https://vercel.com/hc-dc86/home-due/CFYoaHTFsemDVLV39Q3VrGCYPJjw) succeeded. Playwright loaded the [production client](https://homedue.hostingcultures.com) at 390 × 844 with fictional session, home and photo responses. Real API traffic and non-GET requests were blocked. The blur race, removal followed by Refresh and return of focus after Escape from Add item and Scan bill all passed.
+
+**Preview error check passed for the sampled requests.** Submit three failed sign-ins with reserved invalid addresses. Use unique fictional email, policy-number, amount and photo-path markers in form fields only. Record timestamps and match the preview host, POST route and status in Vercel to the Auth calls in Supabase. Search returned messages and metadata for the markers and email patterns without exporting raw logs.
+
+- Vercel showed three POST /api/account responses with status 401 at 12:15:00, 12:15:10 and 12:15:15 IST. Each showed the outbound Auth token endpoint, no markers in request details and no runtime messages. The UI gave a generic failure.
+- From 06:44:54 to 06:45:27 UTC, Supabase returned three invalid-login Auth entries, three gateway token requests and two Postgres entries. No email addresses or markers appeared. Storage and PostgREST returned zero entries.
+- These checks cover handled sign-in failures. Markers simulated the other data types. Authenticated policy, billing and Storage errors and unhandled exceptions were outside this sample. No real account, photo or policy was used. No leak or corrective code change was identified.
+
 ### Mobile lab results
 
 Lighthouse 13.9.1 on production scored 85 then 92 for performance, 100 for accessibility, best practices and SEO in both runs. FCP was 1.0 / 0.9 s, LCP 1.1 / 1.6 s, blocking time 570 / 340 ms and CLS zero. Both runs warned of a slower-than-expected host CPU. This is mobile simulation.
@@ -88,7 +100,7 @@ Read-only dashboard review on 27 December 2026. No measured quota reached the 80
 | Supabase Free, 21 Dec to 21 Jan | Database 0.04 / 0.5 GB (8%), logs 0.006 / 1 GB, Auth 1 / 50,000 monthly users, egress and cached egress each displayed 0 / 5 GB, storage 0 / 1 GB, Edge Functions 0 / 500,000 |
 | Resend Free | 2 / 3,000 transactional sends this month, 0 / 100 today. HomeDue domain over 15 days had two sends, both delivered, no bounces or complaints. |
 
-Vercel had no runtime logs in the last 30 minutes. Redaction of older failures remains unverified. Review again weekly and before adding households.
+The initial 30-minute Vercel view was empty. See the controlled error check above. Review quotas weekly and before adding households.
 
 Earlier project-level snapshot, 23 December 2026.
 
