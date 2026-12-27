@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { BillDraft, BillScan } from "../../lib/scan";
 import { recognizeBill } from "./recognize";
 import styles from "./Homes.module.css";
@@ -21,7 +21,7 @@ export function ScanBill({
   const [consent, setConsent] = useState(false);
   const [remaining, setRemaining] = useState<number | null>(null);
   const [attempted, setAttempted] = useState(false);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = dialog.current!;
     el.showModal();
     return () => {

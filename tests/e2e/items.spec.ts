@@ -153,6 +153,13 @@ test("manual household dates across roles with real routes and embedded Postgres
   try {
     await page.goto("/");
     await login(2);
+    for (const name of ["Add item", "Scan bill"]) {
+      await button(name).focus();
+      await page.keyboard.press("Enter");
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(button(name)).toBeFocused();
+    }
     // Render a fictional invoice as both a raster and a PDF. Run real local
     // workers and fail if the scanner posts data when both fields are found.
     const sample = await page.context().newPage();

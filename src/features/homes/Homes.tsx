@@ -36,6 +36,7 @@ export function Homes({
   signOut: ReactNode;
 }) {
   const [homes, setHomes] = useState<Home[] | null>(null);
+  const [photoRevision, invalidatePhotos] = useState(0);
   const [selected, select] = useState("");
   const [creating, setCreating] = useState(false);
   const [token, setToken] = useState("");
@@ -167,6 +168,7 @@ export function Homes({
             disabled={busy}
             onClick={() => {
               setNotice("");
+              invalidatePhotos((v) => v + 1);
               void refresh();
             }}
           >
@@ -239,7 +241,7 @@ export function Homes({
                   <small>{home.role}</small>
                   <h1>{home.name}</h1>
                 </section>
-                <Items home={home} />
+                <Items home={home} photoRevision={photoRevision} />
               </div>
               <section>
                 <h2>Family · {home.members.length}</h2>

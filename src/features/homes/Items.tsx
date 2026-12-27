@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type Item, kinds, todayIST, units } from "../../lib/items";
 import { message, request } from "./request";
 import styles from "./Homes.module.css";
@@ -158,7 +158,8 @@ function ItemDialog({
     complete: "Mark done",
     delete: "Delete item",
   }[change];
-  useEffect(() => {
+  // Close before React detaches the dialog so the browser restores focus.
+  useLayoutEffect(() => {
     const el = ref.current!;
     el.showModal();
     return () => el.close();
@@ -253,7 +254,13 @@ function ItemDialog({
   );
 }
 
-export function Items({ home }: { home: { id: string; role: string } }) {
+export function Items({
+  home,
+  photoRevision,
+}: {
+  home: { id: string; role: string };
+  photoRevision: number;
+}) {
   const [data, setData] = useState<DueDashboard | null>(null);
   const items = data?.items;
   const [error, setError] = useState("");
@@ -415,7 +422,12 @@ export function Items({ home }: { home: { id: string; role: string } }) {
                     )}
                     {["bill", "warranty", "service"].includes(item.kind) && (
                       <Photos
-                        key={item.version + ":" + revision + ":" + home.role}
+                        key={[
+                          item.version,
+                          revision,
+                          home.role,
+                          photoRevision,
+                        ].join(":")}
                         item={item}
                         home={home}
                       />
