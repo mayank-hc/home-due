@@ -43,25 +43,28 @@ Use Node 24 and the lockfile. On a clean disposable checkout run `npm ci`, `npm 
 
 The [baseline CI rerun](https://github.com/mayank-hc/home-due/actions/runs/51263372496/attempts/2) passed 68 pgTAP checks in nine files plus recovery and concurrency checks. Local Docker was unavailable. Baseline lint, typecheck, build, 21 Vitest and six Playwright tests passed. The two new Chromium regressions then failed as expected on the original code. After fixes, all eight browser tests, lint, typecheck, 21 Vitest checks and build passed.
 
+The [push](https://github.com/mayank-hc/home-due/actions/runs/52067512543) and [PR](https://github.com/mayank-hc/home-due/actions/runs/52067516350) workflows passed on 29f75e2 on 27 December. The eight browser tests now include keyboard dismissal. CI also passed 21 unit and 68 database assertions, concurrency checks and synthetic row and private JPEG restoration with deletion replay.
+
 | Issue | Severity | Disposition |
 | --- | --- | --- |
 | [#21 Late photo after blur](https://github.com/mayank-hc/home-due/issues/21) | Medium | Invalidate pending opens on blur and visibility change. Test explicit reopening. |
 | [#23 Removed photo survives Refresh](https://github.com/mayank-hc/home-due/issues/23) | Medium | Invalidate the photo panel on manual Refresh even for unchanged item versions. Test a Viewer after removal. |
+| [#25 Dialog focus](https://github.com/mayank-hc/home-due/issues/25) | Medium | Close item and scan dialogs before unmount. Open with Enter, dismiss with Escape and verify focus returns to the initiating control. |
 | [#22 Sign-in blocking time](https://github.com/mayank-hc/home-due/issues/22) | Low | Leave open for physical-device measurement. |
 
 ### Production schedule
 
-Window 22 Dec 14:40 through 23 Dec 14:39 IST inclusive. Delays shown in seconds from the scheduled minute. All five jobs were active. No logged failure or missing minute after the first observed push or photo-cleanup run.
+Follow-up window from 26 Dec 11:53 through 27 Dec 11:52 IST inclusive, 2026. All five jobs were active. All 1,587 expected slots succeeded with no gaps or duplicates. This resolves the partial coverage and pending first runs in the 23 December snapshot.
 
 | Job and IST schedule | Successful / full-window slots | Maximum start delay | Interpretation |
 | --- | ---: | ---: | --- |
-| Daily rollover and inbox, 09:00 | 1 / 1 | 0.05 | On time |
-| Push, every minute | 1080 / 1440 | 0.41 | Continuous from 20:40 IST on 22 Dec. Earlier 360 slots precede first log. |
-| Photo cleanup, every ten minutes | 105 / 144 | 0.17 | Continuous from 21:10 IST on 22 Dec. Earlier 39 slots precede first log. |
-| Invitation expiry, 01:40 | 0 / 1 | — | Installed after the window's scheduled time. Check first run on 24 Dec. |
-| Scan totals, 01:50 | 0 / 1 | — | Installed after the window's scheduled time. Check first run on 24 Dec. |
+| Daily rollover and inbox, 09:00 | 1 / 1 | 0.04 s | On time |
+| Push, every minute | 1440 / 1440 | 1.04 s | On time |
+| Photo cleanup, every ten minutes | 144 / 144 | 0.17 s | On time |
+| Invitation expiry, 01:40 | 1 / 1 | 0.06 s | On time |
+| Scan totals, 01:50 | 1 / 1 | 0.04 s | On time |
 
-No retained HTTP errors or overdue photo purges were found. This does not guarantee push delivery or prove full 24-hour coverage.
+No retained HTTP errors or overdue photo purges were found. Device delivery needs a separate phone check.
 
 ### Production privacy and recovery
 
@@ -73,7 +76,21 @@ Three existing Windows-protected backups were readable by the current Windows us
 
 Lighthouse 13.9.1 on production scored 85 then 92 for performance, 100 for accessibility, best practices and SEO in both runs. FCP was 1.0 / 0.9 s, LCP 1.1 / 1.6 s, blocking time 570 / 340 ms and CLS zero. Both runs warned of a slower-than-expected host CPU. This is mobile simulation.
 
+On 27 December the protected [PR preview](https://home-due-git-codex-21-wave-1-tests-hc-dc86.vercel.app/) served the HomeDue sign-in screen after Vercel authentication. No household sign-in or form submission. axe-core 4.14.1 found zero automated WCAG 2.1 AA issues on this page. Lighthouse 13.6.0 emulated a Moto G Power with simulated throttling and storage clearing disabled to preserve access. Performance 68, accessibility 100, best practices 100, SEO 60. Preview indexing was blocked as expected. FCP 2.2 s, LCP 3.7 s, blocking time 790 ms, speed index 2.4 s and CLS 0. Both LCP and blocking time exceeded targets. Lighthouse flagged extension overhead. Different versions, session state and extensions prevent attributing a regression to this PR. Repeat on Android under #22.
+
 ### Provider checks
+
+Read-only dashboard review on 27 December 2026. No measured quota reached the 80% investigation threshold. Figures include other usage in the respective team or organization.
+
+| Provider and period | Observed usage |
+| --- | --- |
+| Vercel Hobby, rolling 30 days ending 26 Dec | Fast data transfer 55.81 MB / 100 GB, origin 13.46 MB / 10 GB, 970 / 1M invocations, 3.2K / 1M CDN requests, Fluid CPU 62 s / 4 h, memory 0.10 / 360 GB-h |
+| Supabase Free, 21 Dec to 21 Jan | Database 0.04 / 0.5 GB (8%), logs 0.006 / 1 GB, Auth 1 / 50,000 monthly users, egress and cached egress each displayed 0 / 5 GB, storage 0 / 1 GB, Edge Functions 0 / 500,000 |
+| Resend Free | 2 / 3,000 transactional sends this month, 0 / 100 today. HomeDue domain over 15 days had two sends, both delivered, no bounces or complaints. |
+
+Vercel had no runtime logs in the last 30 minutes. Redaction of older failures remains unverified. Review again weekly and before adding households.
+
+Earlier project-level snapshot, 23 December 2026.
 
 Supabase reported 23,066,291 database bytes, zero stored photo bytes, no public home-photos bucket, zero ordinary public tables without RLS and one distinct user in current-month updated sessions. The session count is not a billing MAU measure. Zero scan workers or events. No live Gemini traffic.
 

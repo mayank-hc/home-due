@@ -1,6 +1,6 @@
 # HomeDue household pilot · Wave 1
 
-**Hold wider rollout.** [Issue #10](https://github.com/mayank-hc/home-due/issues/10) covers validation. No households were recruited or observed. The owner deferred observations. This report separates engineering checks from the [Stage 1 outcomes](01-understand.md). The PR now includes Home and account settings. Production still runs W1.9.
+**Hold wider rollout.** [Issue #10](https://github.com/mayank-hc/home-due/issues/10) covers validation. The owner deferred household observations. W1.10 shipped in PR #20. The [Stage 4 results](04-test.md) update the historical snapshots below. Engineering checks alone cannot establish the [Stage 1 outcomes](01-understand.md).
 
 ## Release checklist
 
@@ -9,10 +9,14 @@
 - [x] Review aggregate scheduled job results, storage limits, scan activity and application logging. See the snapshot below.
 - [ ] Require both clean GitHub Actions runs and the preview deployment on the revision being released. Check lint, typecheck, Vitest, production build, phone-sized Chromium, clean Supabase migrations, pgTAP and all three concurrency scripts. Block on any failure.
 - [ ] Reconfirm fresh signup verification, password recovery and a family invitation with authorized test inboxes. Check destination host, expiration, one-time use and removal. Earlier owner checks covered production account recovery and preview invitations. No new live mail was sent in this drill.
-- [ ] Recheck signed-in production insurance reveal and photo upload, refresh, view and removal using fictional data. Those production checks were parked. Test a revoked session, a shared device after logout and the installed app on a phone. Confirm no private lock-screen content or cached private responses.
+- [x] Owner confirmed signed-in production photo upload, bill scanning and device alerts. Disposable preview accounts passed ownership handover, account deletion with shared bill retained and exact-name home deletion.
+- [ ] Check insurance reveal, photo refresh, reopen and removal, revocation, shared-device logout, installed app and lock-screen privacy with consenting testers and fictional records.
 - [x] Install the approved lifecycle and retention migrations and rehearse encrypted synthetic data and photo recovery in a separate hosted project.
-- [ ] Verify the owner's access to actual backup keys, confirm the first scheduled runs and test the new deletion screens with disposable accounts before admitting real households.
-- [ ] Check Vercel usage and redacted runtime errors, Resend send limits and failures, Supabase bandwidth and Auth usage. Confirm current headroom before invitations and weekly thereafter. Investigate at 80% of any limit. Pause nonessential traffic before exhaustion and keep paid upgrades disabled.
+- [x] On 27 Dec all five jobs succeeded in all 1,587 slots over 24 hours, including invitation expiry and scan totals. No overdue purges or retained HTTP errors.
+- [x] Existing Windows backups of the production insurance key and both push configurations passed local synthetic encryption checks.
+- [ ] Confirm independent recovery outside the original Windows profile and correspondence with deployed keys. Never share key values.
+- [x] On 27 Dec the [provider checks](04-test.md#provider-checks) found ample headroom. Highest measured usage was Supabase database size at 8%. Both recent domain sends delivered. Recheck weekly and before invitations. Investigate at 80% and keep paid upgrades disabled.
+- [ ] Verify error redaction when a suitable Vercel log exists. The 30-minute runtime view was empty.
 - [ ] Obtain owner approval and each participant's consent before the five-household trial. Keep Gemini off. Reassess rollout against observed outcomes.
 
 ## Production snapshot
@@ -76,7 +80,7 @@ Anonymous requests on the live domain returned 401 for the home list, policy rev
 
 **Teardown.** Supabase confirmed deletion of home-due-recovery. The project list contained only the original healthy, linked Home Due project.
 
-**Outstanding production checks.** The signed-in photo, insurance, scanner, notification delivery, revocation and device checks remain unconfirmed for production. Preview observations and anonymous requests cannot establish those outcomes.
+**Stage 4 follow-up.** The owner confirmed upload, scanning and alerts. See the release checklist for remaining checks. On 27 Dec both CI runs and Vercel passed on 29f75e2. The protected sign-in screen had zero automated axe violations. Slow simulated mobile timings remain under [#22](https://github.com/mayank-hc/home-due/issues/22).
 
 ## Initial findings before remediation
 
